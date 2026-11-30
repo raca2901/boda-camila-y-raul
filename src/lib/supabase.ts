@@ -74,6 +74,7 @@ export const fetchGuestsFromDb = async (): Promise<Guest[] | null> => {
     const { data, error } = await supabase
       .from('guests')
       .select('*')
+      .not('code', 'like', '__ORDEN_%')
       .order('name', { ascending: true });
 
     if (error) {

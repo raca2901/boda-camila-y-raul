@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/caballeros",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/orden",
+      "destination": "/index.html"
+    }
+  ]
+}

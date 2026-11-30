@@ -12,6 +12,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { MusicPlayer } from './components/MusicPlayer';
 import { PrivateGate } from './components/PrivateGate';
 import { WardrobeDoor } from './components/WardrobeDoor';
+import { CaballerosOrder } from './components/CaballerosOrder';
 import { SectionTransitionBand } from './components/NarniaOrnaments';
 import { INITIAL_GUESTS, INITIAL_WEDDING_CONFIG } from './data/initialGuests';
 import type { Guest, WeddingConfig } from './types/wedding';
@@ -29,7 +30,19 @@ import {
 const DEMO_GUEST_IDS = new Set(INITIAL_GUESTS.map((g) => g.id));
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const isCaballerosRoute = (): boolean => {
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, '');
+  if (path === '/caballeros' || path === '/orden') return true;
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('orden') === 'caballeros' ||
+    params.has('caballeros') ||
+    params.get('vista') === 'caballeros'
+  );
+};
+
 export function App() {
+  const [isCaballerosMode] = useState<boolean>(() => isCaballerosRoute());
   const [config] = useState<WeddingConfig>(INITIAL_WEDDING_CONFIG);
   const [guests, setGuests] = useState<Guest[]>(() => {
     try {
@@ -270,6 +283,22 @@ export function App() {
     sessionStorage.removeItem('wedding_current_guest_id');
     window.history.replaceState({}, '', window.location.pathname);
   };
+
+  if (isCaballerosMode) {
+    return (
+      <>
+        <CaballerosOrder onOpenAdmin={() => setIsAdminOpen(true)} />
+        <AdminPanel
+          isOpen={isAdminOpen}
+          onClose={() => setIsAdminOpen(false)}
+          guests={guests}
+          onAddGuest={handleAddGuest}
+          onDeleteGuest={handleDeleteGuest}
+          onRefreshFromDb={refreshGuests}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#071411] text-stone-800 font-sans selection:bg-amber-200 selection:text-emerald-950">
