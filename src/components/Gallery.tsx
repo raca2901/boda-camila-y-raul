@@ -13,28 +13,10 @@ export const Gallery: React.FC = () => {
       roman: 'I',
     },
     {
-      src: '/media/foto-2.jpeg',
-      title: 'Frente al Embalse',
-      subtitle: 'Mirando hacia nuestro futuro',
-      roman: 'II',
-    },
-    {
       src: '/media/foto-1.jpeg',
       title: 'Caminando Juntos',
       subtitle: 'Creando recuerdos para siempre',
-      roman: 'III',
-    },
-    {
-      src: '/media/foto-3.jpeg',
-      title: 'Cómplices de Vida',
-      subtitle: 'Miradas que dicen todo',
-      roman: 'IV',
-    },
-    {
-      src: '/media/foto-5.jpeg',
-      title: 'Amor en Cada Instante',
-      subtitle: 'Raúl & Camila',
-      roman: 'V',
+      roman: 'II',
     },
   ];
 
@@ -67,14 +49,12 @@ export const Gallery: React.FC = () => {
         </div>
 
         {/* Gilded Cair Paravel Portrait Gallery Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-7 mb-14">
-          {galleryItems.map((item, idx) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 max-w-3xl mx-auto gap-4 sm:gap-7 mb-14">
+          {galleryItems.map((item) => (
             <div
               key={item.src}
               onClick={() => setSelectedMedia(item.src)}
-              className={`group relative p-1.5 sm:p-2 rounded-2xl narnia-gilded-frame cursor-pointer transition-all duration-500 hover:-translate-y-1.5 ${
-                idx === 0 ? 'col-span-2 md:col-span-1' : ''
-              }`}
+              className="group relative p-1.5 sm:p-2 rounded-2xl narnia-gilded-frame cursor-pointer transition-all duration-500 hover:-translate-y-1.5"
             >
               <div className="relative rounded-xl overflow-hidden bg-[#050d0b] border border-amber-200/20">
                 <img
@@ -123,12 +103,6 @@ export const Gallery: React.FC = () => {
               <h3 className="font-serif-title text-2xl sm:text-3xl font-normal text-amber-50 leading-snug">
                 Ese fue el lugar donde Rau le pidió a Cami que fuera su esposa
               </h3>
-
-              <div className="w-16 h-[1px] bg-amber-400/40 mx-auto md:mx-0" />
-
-              <p className="text-xs sm:text-sm text-amber-100/75 font-light leading-relaxed">
-                Un instante inolvidable en nuestras vidas, el inicio del camino hacia el altar y el comienzo de nuestra mayor aventura.
-              </p>
             </div>
           </div>
         </div>

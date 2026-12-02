@@ -39,39 +39,26 @@ export const EventDetails: React.FC<EventDetailsProps> = ({ config }) => {
           </div>
 
           <h2 className="font-serif-title text-3xl sm:text-5xl font-medium text-emerald-950">
-            Nuestra Celebración
+            Nuestra Ceremonia y Celebración
           </h2>
 
           <p className="text-stone-700 text-sm sm:text-base max-w-lg mx-auto mt-3 font-serif-title italic">
-            Queremos compartir este día tan soñado junto a ti en un entorno campestre rodeado de naturaleza.
+            El momento de unir nuestras vidas ante nuestro Dios
           </p>
         </div>
 
-        {/* Tablillas Reales de Horario (Solo hora de llegada y cierre) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-2xl mx-auto mb-10">
+        {/* Tablilla Real de Horario */}
+        <div className="max-w-md mx-auto mb-10">
           <div className="relative bg-[#fbf6ea]/95 backdrop-blur-xs p-6 sm:p-7 rounded-2xl border-2 border-amber-800/25 shadow-[0_10px_28px_rgba(74,50,18,0.1)] text-center">
             <OrnateCorners variant="dark-gold" />
             <span className="text-[11px] font-cinzel uppercase tracking-[0.22em] text-amber-800 font-semibold block mb-1.5 relative z-10">
               Hora de Llegada
             </span>
             <div className="font-serif-title text-3xl sm:text-4xl font-semibold text-emerald-950 mb-1.5 relative z-10">
-              5:00 P.M.
+              Por definir
             </div>
             <p className="text-xs text-stone-600 font-light relative z-10">
               Recomendamos llegar puntual para iniciar juntos la ceremonia.
-            </p>
-          </div>
-
-          <div className="relative bg-[#fbf6ea]/95 backdrop-blur-xs p-6 sm:p-7 rounded-2xl border-2 border-amber-800/25 shadow-[0_10px_28px_rgba(74,50,18,0.1)] text-center">
-            <OrnateCorners variant="dark-gold" />
-            <span className="text-[11px] font-cinzel uppercase tracking-[0.22em] text-emerald-900 font-semibold block mb-1.5 relative z-10">
-              Celebración & Cierre
-            </span>
-            <div className="font-serif-title text-3xl sm:text-4xl font-semibold text-emerald-950 mb-1.5 relative z-10">
-              Hasta la Madrugada
-            </div>
-            <p className="text-xs text-stone-600 font-light relative z-10">
-              Festejaremos en la misma locación con banquete, música y alegría.
             </p>
           </div>
         </div>

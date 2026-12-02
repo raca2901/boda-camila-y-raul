@@ -96,8 +96,11 @@ export const Hero: React.FC<HeroProps> = ({
           31 · Enero · 2027 · Copacabana, Antioquia
         </p>
 
-        <p className="text-sm sm:text-lg font-serif-title italic text-amber-100/80 max-w-lg mx-auto pt-1 font-light">
-          "A veces, abrir una puerta es el inicio de la mayor aventura de todas."
+        <p className="text-sm sm:text-lg font-serif-title italic text-amber-100/85 max-w-xl mx-auto pt-1 font-light">
+          "Y ahora permanecen la fe, la esperanza y el amor, estos tres; pero el mayor de ellos es el amor."{' '}
+          <span className="not-italic font-cinzel text-xs sm:text-sm text-amber-300/90 tracking-wider">
+            — 1 Corintios 13:13
+          </span>
         </p>
       </div>
 

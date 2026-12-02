@@ -17,7 +17,7 @@ export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
   bankAccountInfo: {
     bankName: 'Bancolombia',
     accountType: 'Ahorros',
-    accountNumber: '123-456789-00',
+    accountNumber: '31600009991',
     holderName: 'Camila & Raúl',
     idNumber: 'CC 1.234.567.890',
   },

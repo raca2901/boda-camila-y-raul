@@ -8,7 +8,7 @@ export const Story: React.FC = () => {
       roman: 'I',
       tag: 'El Inicio de Cami',
       place: 'Los Palmitos, Sucre',
-      coords: '9° 22′ N · Tierras del Sol',
+      coords: 'Tierra del Sol',
       icon: Sun,
       description:
         'En medio de poemas, libros y flores creció Camila, y vivió los primeros 16 años de su vida en su pueblo natal, llena de sueños y fe.',
@@ -17,7 +17,7 @@ export const Story: React.FC = () => {
       roman: 'II',
       tag: 'El Inicio de Rau',
       place: 'Cartagena de Indias',
-      coords: '10° 23′ N · Costa Amurallada',
+      coords: 'Costa Amurallada',
       icon: Waves,
       description:
         'En la ciudad amurallada, llena de historias y atardeceres dorados nació Raúl, y ahí vivió los primeros 4 años de su vida.',
@@ -26,7 +26,7 @@ export const Story: React.FC = () => {
       roman: 'III',
       tag: 'El Encuentro',
       place: 'Medellín, Antioquia',
-      coords: '6° 15′ N · Valle de la Primavera',
+      coords: 'Valle de Primavera',
       icon: Flower2,
       description:
         'Y finalmente los caminos de Cami y Rau se juntaron en la ciudad de la eterna primavera, se conocieron hace 10 años, y lo que comenzó como una genuina amistad, hoy florece en los campos del amor.',
@@ -35,7 +35,7 @@ export const Story: React.FC = () => {
       roman: 'IV',
       tag: 'El Sí, Acepto',
       place: '31 de Enero de 2027',
-      coords: 'Cair Paravel · Nuestro Nuevo Reino',
+      coords: 'Cair Paravel: Nuestro Nuevo Reino',
       icon: HeartHandshake,
       description:
         'Y como si cruzáramos el ropero hacia el mundo Narniano que Cami tanto ama, hemos programado el 31 de enero como el día para unir nuestras vidas delante de Dios y de nuestros seres amados.',

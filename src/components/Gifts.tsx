@@ -143,10 +143,6 @@ export const Gifts: React.FC<GiftsProps> = ({ bankInfo }) => {
                     <span className="text-[11px] font-cinzel text-amber-900/70 block uppercase">Titular</span>
                     <span className="font-medium text-emerald-950">Raúl Ernesto & María Camila</span>
                   </div>
-                  <div>
-                    <span className="text-[11px] font-cinzel text-amber-900/70 block uppercase">Identificación</span>
-                    <span className="font-medium text-emerald-950">{bankInfo.idNumber}</span>
-                  </div>
                 </div>
 
                 <div className="mt-6 flex justify-end">

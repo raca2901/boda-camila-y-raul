@@ -270,9 +270,6 @@ export const WardrobeDoor: React.FC<WardrobeDoorProps> = ({
           <Sparkles className="w-4 h-4 animate-spin" style={{ animationDuration: '5s' }} />
           <span>Toca el Ropero para Abrirlo</span>
         </button>
-        <p className="text-[11px] text-amber-200/70 font-light mt-2.5 tracking-wider">
-          Abre las puertas mágicas para iniciar la melodía y adentrarte en nuestra historia
-        </p>
       </div>
     </div>
   );

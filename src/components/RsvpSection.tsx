@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, XCircle, Sparkles, Heart, Users, Utensils } from 'lucide-react';
-import type { Guest, DietaryPreference, RsvpStatus } from '../types/wedding';
+import { CheckCircle2, XCircle, Sparkles, Heart, Users } from 'lucide-react';
+import type { Guest, RsvpStatus } from '../types/wedding';
 import { ChapterDivider, OrnateCorners } from './NarniaOrnaments';
 
 interface RsvpSectionProps {
@@ -19,10 +19,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   const [confirmedPasses, setConfirmedPasses] = useState<number>(
     currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes
   );
-  const [dietaryPref, setDietaryPref] = useState<DietaryPreference>(
-    currentGuest.dietaryPreference || 'standard'
-  );
-  const [dietaryNotes, setDietaryNotes] = useState(currentGuest.dietaryNotes || '');
   const [notes, setNotes] = useState(currentGuest.notes || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(currentGuest.status !== 'pending');
@@ -32,8 +28,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   useEffect(() => {
     setStatus(currentGuest.status === 'pending' ? 'confirmed' : currentGuest.status);
     setConfirmedPasses(currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes);
-    setDietaryPref(currentGuest.dietaryPreference || 'standard');
-    setDietaryNotes(currentGuest.dietaryNotes || '');
     setNotes(currentGuest.notes || '');
     setHasSubmitted(currentGuest.status !== 'pending');
     setIsEditing(false);
@@ -47,8 +41,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
       ...currentGuest,
       status,
       confirmedPasses: status === 'confirmed' ? confirmedPasses : 0,
-      dietaryPreference: dietaryPref,
-      dietaryNotes,
+      dietaryPreference: currentGuest.dietaryPreference || 'standard',
+      dietaryNotes: currentGuest.dietaryNotes || '',
       notes,
       updatedAt: new Date().toISOString(),
     };
@@ -94,8 +88,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
           </h2>
 
           <p className="text-stone-700 text-xs sm:text-sm max-w-lg mx-auto mt-2.5 font-light leading-relaxed">
-            Tu presencia hará inolvidable este gran día. Por favor confirma tu asistencia antes del{' '}
-            <strong className="font-semibold text-emerald-950">15 de Diciembre de 2026</strong>.
+            Por favor confirmar tu asistencia antes del{' '}
+            <strong className="font-semibold text-emerald-950">26 de diciembre</strong>.
           </p>
         </div>
 
@@ -164,16 +158,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                     ? `Hemos registrado tu asistencia para ${currentGuest.confirmedPasses || currentGuest.passes} persona(s). ¡Estamos contando los días para celebrar este momento inolvidable juntos!`
                     : 'Agradecemos con el corazón que nos hayas avisado. Aunque no puedas asistir físicamente, te tendremos presente en este día tan especial.'}
                 </p>
-
-                {currentGuest.dietaryPreference && currentGuest.dietaryPreference !== 'standard' && (
-                  <div className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-[#f3ebd8] rounded-xl text-xs text-amber-950 border border-amber-800/25">
-                    <Utensils className="w-3.5 h-3.5 text-amber-800" />
-                    <span>
-                      Preferencia de Menú: <strong>{currentGuest.dietaryPreference}</strong>{' '}
-                      {currentGuest.dietaryNotes && `(${currentGuest.dietaryNotes})`}
-                    </span>
-                  </div>
-                )}
 
                 {currentGuest.notes && (
                   <div className="bg-[#f3ebd8] p-4 rounded-xl border border-amber-900/20 max-w-md mx-auto text-left">
@@ -265,41 +249,6 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                           </button>
                         ))}
                       </div>
-                    </div>
-
-                    {/* Dietary Preferences */}
-                    <div>
-                      <label className="block text-xs font-cinzel uppercase tracking-widest text-emerald-950 mb-2 font-semibold">
-                        Preferencia de Menú o Alergias:
-                      </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2">
-                        {[
-                          { id: 'standard', label: 'Estándar' },
-                          { id: 'vegetarian', label: 'Vegetariano' },
-                          { id: 'vegan', label: 'Vegano' },
-                          { id: 'gluten_free', label: 'Sin Gluten' },
-                        ].map((pref) => (
-                          <button
-                            key={pref.id}
-                            type="button"
-                            onClick={() => setDietaryPref(pref.id as DietaryPreference)}
-                            className={`py-2 px-3 rounded-xl text-xs font-medium border transition-all cursor-pointer ${
-                              dietaryPref === pref.id
-                                ? 'bg-amber-800 text-amber-50 border-amber-900 font-semibold shadow-xs'
-                                : 'bg-[#f3ebd8]/75 text-stone-700 border-amber-900/20 hover:bg-amber-900/10'
-                            }`}
-                          >
-                            {pref.label}
-                          </button>
-                        ))}
-                      </div>
-                      <input
-                        type="text"
-                        value={dietaryNotes}
-                        onChange={(e) => setDietaryNotes(e.target.value)}
-                        placeholder="¿Alguna alergia alimentaria específica? (ej. frutos secos, mariscos...)"
-                        className="w-full px-4 py-2.5 bg-[#f3ebd8]/80 border border-amber-900/25 rounded-xl text-xs text-stone-800 focus:ring-2 focus:ring-amber-700/50 focus:outline-none"
-                      />
                     </div>
                   </>
                 )}
