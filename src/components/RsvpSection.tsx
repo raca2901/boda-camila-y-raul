@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { CheckCircle2, XCircle, Sparkles, Heart, Users } from 'lucide-react';
+import { CheckCircle2, XCircle, Sparkles, Heart, Users, Clock } from 'lucide-react';
 import type { Guest, RsvpStatus } from '../types/wedding';
 import { ChapterDivider, OrnateCorners } from './NarniaOrnaments';
+import { RSVP_DEADLINE_MS, isRsvpDeadlinePassed } from '../data/initialGuests';
 
 interface RsvpSectionProps {
   currentGuest: Guest;
@@ -23,6 +24,14 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(currentGuest.status !== 'pending');
   const [isEditing, setIsEditing] = useState(false);
+  const [isRsvpClosed, setIsRsvpClosed] = useState(() => isRsvpDeadlinePassed());
+
+  useEffect(() => {
+    const checkDeadline = () => setIsRsvpClosed(isRsvpDeadlinePassed());
+    checkDeadline();
+    const timer = window.setInterval(checkDeadline, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Sync state if currentGuest prop updates
   useEffect(() => {
@@ -35,6 +44,10 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (Date.now() >= RSVP_DEADLINE_MS) {
+      setIsRsvpClosed(true);
+      return;
+    }
     setIsSubmitting(true);
 
     const updated: Guest = {
@@ -170,16 +183,34 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   </div>
                 )}
 
-                <div className="pt-4 flex justify-center">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(true)}
-                    className="px-5 py-2.5 bg-[#f3ebd8] hover:bg-amber-900/15 text-emerald-950 border border-amber-900/25 text-xs font-cinzel uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Heart className="w-3.5 h-3.5 text-[#881319]" />
-                    <span>Modificar mi Respuesta</span>
-                  </button>
+                {!isRsvpClosed ? (
+                  <div className="pt-4 flex justify-center">
+                    <button
+                      type="button"
+                      onClick={() => setIsEditing(true)}
+                      className="px-5 py-2.5 bg-[#f3ebd8] hover:bg-amber-900/15 text-emerald-950 border border-amber-900/25 text-xs font-cinzel uppercase tracking-wider rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Heart className="w-3.5 h-3.5 text-[#881319]" />
+                      <span>Modificar mi Respuesta</span>
+                    </button>
+                  </div>
+                ) : (
+                  <p className="text-[11px] font-cinzel uppercase tracking-wider text-amber-900/70 pt-3">
+                    El plazo de confirmación cerró el 26 de diciembre
+                  </p>
+                )}
+              </div>
+            ) : isRsvpClosed ? (
+              /* Closed RSVP Notice (after Dec 26) */
+              <div className="text-center py-8 space-y-4">
+                <div className="w-16 h-16 rounded-full bg-amber-900/10 text-amber-800 border-2 border-amber-800/30 flex items-center justify-center mx-auto mb-2">
+                  <Clock className="w-8 h-8" />
                 </div>
+                <p className="text-sm sm:text-base text-stone-700 max-w-md mx-auto font-light leading-relaxed">
+                  Te contamos que el{' '}
+                  <strong className="font-semibold text-emerald-950">26 de diciembre</strong>{' '}
+                  cerramos la lista de confirmación y, como no recibimos tu respuesta, asumimos con mucho cariño que esta vez no nos podrás acompañar.
+                </p>
               </div>
             ) : (
               /* RSVP Response Form */

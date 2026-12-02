@@ -85,11 +85,11 @@ export const Hero: React.FC<HeroProps> = ({
         </div>
 
         <h1 className="font-serif-title text-4xl sm:text-6xl md:text-7xl font-light text-amber-50 tracking-tight leading-tight drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)]">
-          Raúl Ernesto
-          <span className="block sm:inline font-script text-gold-foil text-5xl sm:text-6xl md:text-7xl mx-2 sm:mx-4 font-normal">
+          <span className="block">Raúl Ernesto</span>
+          <span className="block font-script text-gold-foil text-5xl sm:text-6xl md:text-7xl my-1 sm:my-2 font-normal">
             &
           </span>
-          María Camila
+          <span className="block">María Camila</span>
         </h1>
 
         <p className="text-xs sm:text-base font-cinzel tracking-[0.26em] text-amber-300/90 uppercase">

@@ -1,5 +1,10 @@
 import type { Guest, WeddingConfig } from '../types/wedding';
 
+// Cierre automático al iniciar el 26 de diciembre de 2026 (hora Colombia UTC-5)
+export const RSVP_DEADLINE_MS = new Date('2026-12-26T00:00:00-05:00').getTime();
+
+export const isRsvpDeadlinePassed = (): boolean => Date.now() >= RSVP_DEADLINE_MS;
+
 export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
   brideName: 'María Camila',
   groomName: 'Raúl Ernesto',
@@ -18,7 +23,7 @@ export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
     bankName: 'Bancolombia',
     accountType: 'Ahorros',
     accountNumber: '31600009991',
-    holderName: 'Camila & Raúl',
+    holderName: 'María Camila Palacio Tovar',
     idNumber: 'CC 1.234.567.890',
   },
 };

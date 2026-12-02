@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shirt, Check, AlertCircle } from 'lucide-react';
+import { Shirt } from 'lucide-react';
 import { ChapterDivider, OrnateCorners } from './NarniaOrnaments';
 
 interface DressCodeProps {
@@ -56,48 +56,56 @@ export const DressCode: React.FC<DressCodeProps> = () => {
               </div>
             </div>
 
-            {/* Dos peticiones importantes */}
+            {/* Dos deseos reales estilo crónica iluminada */}
             <div className="md:col-span-7 space-y-6">
               <div>
-                <span className="text-[11px] font-cinzel uppercase tracking-[0.22em] text-amber-800 font-semibold block mb-1">
-                  Decreto Real · Recomendaciones
+                <span className="text-xs font-cinzel uppercase tracking-[0.22em] text-amber-800 font-semibold block mb-1.5">
+                  Decreto Real · Etiqueta de Cair Paravel
                 </span>
-                <h3 className="font-serif-title text-2xl sm:text-3xl font-medium text-emerald-950 leading-snug">
-                  Solo tenemos dos peticiones importantes:
+                <h3 className="font-serif-title text-2xl sm:text-4xl font-medium text-emerald-950 leading-snug">
+                  Dos pequeños deseos para nuestra celebración:
                 </h3>
+                <div className="mt-3 h-[1px] w-24 bg-gradient-to-r from-amber-700/60 via-amber-500/40 to-transparent" />
               </div>
 
-              <div className="space-y-4">
-                {/* Petición 1 */}
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#f3ebd8]/90 border border-amber-900/15 shadow-xs">
-                  <div className="w-8 h-8 rounded-full bg-emerald-950 text-amber-300 flex items-center justify-center shrink-0 mt-0.5 border border-amber-400/40">
-                    <Check className="w-4 h-4" />
-                  </div>
+              <div className="space-y-5">
+                {/* Pasaje I */}
+                <div className="flex items-start gap-4">
+                  <span className="font-cinzel-decorative text-3xl sm:text-4xl font-bold text-amber-800/75 leading-none pt-0.5 select-none shrink-0">
+                    I.
+                  </span>
                   <div>
-                    <span className="text-xs font-cinzel uppercase font-semibold text-emerald-950 block mb-0.5 tracking-wider">
-                      1. En armonía con este momento especial
-                    </span>
-                    <p className="text-xs sm:text-sm text-stone-700 font-light leading-relaxed">
-                      Te invitamos a elegir un atuendo acorde a la ocasión; para nosotros es un día profundamente significativo y nos hará muy felices celebrarlo juntos con todo el cariño que merece.
+                    <h4 className="font-serif-title text-xl sm:text-2xl font-semibold text-emerald-950 mb-1.5">
+                      En Armonía con Este Gran Día
+                    </h4>
+                    <p className="font-serif-title text-base sm:text-lg text-stone-700 leading-relaxed">
+                      Como quien cruza el umbral hacia una noche inolvidable, te invitamos a elegir un atuendo acorde a la ocasión; es un día profundamente significativo y nos hará inmensamente felices celebrarlo contigo.
                     </p>
                   </div>
                 </div>
 
-                {/* Petición 2 */}
-                <div className="flex items-start gap-3.5 p-4 rounded-xl bg-[#7c1d24]/8 border border-[#881319]/25 shadow-xs">
-                  <div className="w-8 h-8 rounded-full wax-seal text-amber-200 flex items-center justify-center shrink-0 mt-0.5">
-                    <AlertCircle className="w-4 h-4" />
-                  </div>
+                {/* Separador ornamental */}
+                <div className="flex items-center gap-3 py-0.5">
+                  <span className="h-[1px] flex-1 bg-gradient-to-r from-amber-800/25 to-transparent" />
+                  <span className="text-amber-700/60 text-xs">✦</span>
+                  <span className="h-[1px] flex-1 bg-gradient-to-l from-amber-800/25 to-transparent" />
+                </div>
+
+                {/* Pasaje II */}
+                <div className="flex items-start gap-4">
+                  <span className="font-cinzel-decorative text-3xl sm:text-4xl font-bold text-[#7c1d24]/85 leading-none pt-0.5 select-none shrink-0">
+                    II.
+                  </span>
                   <div>
-                    <span className="text-xs font-cinzel uppercase font-semibold text-[#6e1218] block mb-0.5 tracking-wider">
-                      2. El Color Blanco es Exclusivo de la Novia
-                    </span>
-                    <p className="text-xs sm:text-sm text-stone-800 font-light leading-relaxed">
-                      El color blanco está reservado exclusivamente para Cami, de resto{' '}
-                      <strong className="font-semibold text-emerald-950">
-                        todos los colores que existen en la creación
-                      </strong>{' '}
-                      están habilitados para que puedas escoger cuál usar.
+                    <h4 className="font-serif-title text-xl sm:text-2xl font-semibold text-[#6e1218] mb-1.5">
+                      Un Color Especial para la Novia
+                    </h4>
+                    <p className="font-serif-title text-base sm:text-lg text-stone-700 leading-relaxed">
+                      Con todo cariño, queremos que el blanco sea el color especial de Cami en este gran día. Para acompañarnos,{' '}
+                      <span className="italic font-semibold text-emerald-950">
+                        todos los demás colores de la creación
+                      </span>{' '}
+                      serán bienvenidos para llenar de vida y alegría esta celebración.
                     </p>
                   </div>
                 </div>

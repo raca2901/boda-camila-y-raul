@@ -141,7 +141,7 @@ export const Gifts: React.FC<GiftsProps> = ({ bankInfo }) => {
                   </div>
                   <div>
                     <span className="text-[11px] font-cinzel text-amber-900/70 block uppercase">Titular</span>
-                    <span className="font-medium text-emerald-950">Raúl Ernesto & María Camila</span>
+                    <span className="font-medium text-emerald-950">{bankInfo.holderName}</span>
                   </div>
                 </div>
 

@@ -13,8 +13,9 @@ import { MusicPlayer } from './components/MusicPlayer';
 import { PrivateGate } from './components/PrivateGate';
 import { WardrobeDoor } from './components/WardrobeDoor';
 import { CaballerosOrder } from './components/CaballerosOrder';
+import { ClosedRsvpScreen } from './components/ClosedRsvpScreen';
 import { SectionTransitionBand } from './components/NarniaOrnaments';
-import { INITIAL_GUESTS, INITIAL_WEDDING_CONFIG } from './data/initialGuests';
+import { INITIAL_GUESTS, INITIAL_WEDDING_CONFIG, isRsvpDeadlinePassed } from './data/initialGuests';
 import type { Guest, WeddingConfig } from './types/wedding';
 import {
   isConfigured,
@@ -59,6 +60,14 @@ export function App() {
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isPlayingMusic, setIsPlayingMusic] = useState(false);
   const [gateError, setGateError] = useState<string | null>(null);
+  const [isRsvpClosed, setIsRsvpClosed] = useState(() => isRsvpDeadlinePassed());
+
+  useEffect(() => {
+    const checkDeadline = () => setIsRsvpClosed(isRsvpDeadlinePassed());
+    checkDeadline();
+    const timer = window.setInterval(checkDeadline, 60000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   // Load guests from Supabase (single source of truth across PC, mobile, and all guests)
   const refreshGuests = useCallback(async () => {
@@ -323,8 +332,16 @@ export function App() {
         />
       )}
 
-      {/* Una vez abierto el ropero: Si tiene enlace UUID válido, entra a la invitación completa */}
-      {isWardrobeOpen && currentGuest && (
+      {/* Una vez abierto el ropero: Si tiene enlace UUID válido y no confirmó antes del cierre, solo ve el mensaje de cierre */}
+      {isWardrobeOpen && currentGuest && isRsvpClosed && currentGuest.status === 'pending' && (
+        <ClosedRsvpScreen
+          guest={currentGuest}
+          onExitGuest={handleExitGuest}
+        />
+      )}
+
+      {/* Una vez abierto el ropero: Si tiene enlace UUID válido (y confirmó o aún está a tiempo), entra a la invitación completa */}
+      {isWardrobeOpen && currentGuest && !(isRsvpClosed && currentGuest.status === 'pending') && (
         <>
           {/* Navegación Real Oscura con Monograma Dorado */}
           <Navbar
