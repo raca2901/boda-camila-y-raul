@@ -764,14 +764,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             </td>
 
                             {/* Dietary & Notes */}
-                            <td className="py-3.5 px-4 max-w-xs text-stone-600">
+                            <td className="py-3.5 px-4 min-w-[200px] max-w-sm text-stone-600 align-top">
                               {guest.dietaryPreference && guest.dietaryPreference !== 'standard' && (
-                                <span className="text-amber-800 font-semibold block text-[11px]">
+                                <span className="text-amber-800 font-semibold block text-[11px] mb-1">
                                   🍽️ Menú: {guest.dietaryPreference} {guest.dietaryNotes && `(${guest.dietaryNotes})`}
                                 </span>
                               )}
                               {guest.notes ? (
-                                <span className="italic text-stone-500 text-xs line-clamp-2">
+                                <span className="italic text-stone-500 text-xs block whitespace-pre-wrap break-words">
                                   "{guest.notes}"
                                 </span>
                               ) : (
