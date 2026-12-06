@@ -8,8 +8,8 @@ export const isRsvpDeadlinePassed = (): boolean => Date.now() >= RSVP_DEADLINE_M
 export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
   brideName: 'María Camila',
   groomName: 'Raúl Ernesto',
-  weddingDate: '2027-01-31T17:00:00-05:00', // 31 de Enero de 2027 a las 5:00 PM
-  ceremonyTime: '5:00 PM',
+  weddingDate: '2027-01-31T16:30:00-05:00', // 31 de Enero de 2027 a las 4:30 PM
+  ceremonyTime: '4:30 PM',
   receptionTime: 'Hasta la madrugada',
   ceremonyVenue: 'Sede Campestre (Ceremonia y Celebración)',
   ceremonyAddress: 'Vereda El Noral, Copacabana, Antioquia (Área Metropolitana de Medellín)',
