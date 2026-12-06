@@ -1,7 +1,7 @@
 import type { Guest, WeddingConfig } from '../types/wedding';
 
-// Cierre automático al finalizar el 26 de diciembre de 2026 (hora Colombia UTC-5)
-export const RSVP_DEADLINE_MS = new Date('2026-12-27T00:00:00-05:00').getTime();
+// Cierre automático al finalizar el 3 de enero de 2027 (hora Colombia UTC-5), aunque el mensaje público indica 26 de diciembre
+export const RSVP_DEADLINE_MS = new Date('2027-01-04T00:00:00-05:00').getTime();
 
 export const isRsvpDeadlinePassed = (): boolean => Date.now() >= RSVP_DEADLINE_MS;
 
