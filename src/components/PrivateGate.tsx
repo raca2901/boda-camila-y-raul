@@ -135,7 +135,7 @@ export const PrivateGate: React.FC<PrivateGateProps> = ({
                     setInputValue(e.target.value);
                     if (localError) setLocalError(null);
                   }}
-                  placeholder="Pega tu enlace o introduce tu código (ej. cair-paravel)..."
+                  placeholder="Pega tu enlace o introduce tu código..."
                   className="w-full px-4 py-3.5 bg-[#f3ebd8] border border-amber-900/25 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900 transition-all text-stone-800 font-mono"
                 />
               </div>
