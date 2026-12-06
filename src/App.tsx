@@ -225,7 +225,7 @@ export function App() {
   };
 
   // Handle adding new guest
-  const handleAddGuest = async (newGuest: Guest): Promise<boolean> => {
+  const handleAddGuest = async (newGuest: Guest): Promise<Guest | null> => {
     if (isConfigured) {
       const inserted = await insertGuestInDb(newGuest);
       if (inserted) {
@@ -234,15 +234,16 @@ export function App() {
             ? prev.map((g) => (g.id === inserted.id ? inserted : g))
             : [...prev, inserted]
         );
-        return true;
+        return inserted;
       }
+      return null;
     }
 
-    // Local fallback
+    // Local fallback when Supabase is not configured
     setGuests((prev) =>
       prev.some((g) => g.id === newGuest.id) ? prev : [...prev, newGuest]
     );
-    return true;
+    return newGuest;
   };
 
   // Handle deleting guest

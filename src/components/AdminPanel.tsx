@@ -31,7 +31,7 @@ interface AdminPanelProps {
   isOpen: boolean;
   onClose: () => void;
   guests: Guest[];
-  onAddGuest: (guest: Guest) => Promise<boolean>;
+  onAddGuest: (guest: Guest) => Promise<Guest | null>;
   onDeleteGuest: (id: string) => Promise<boolean>;
   onRefreshFromDb: () => void;
 }
@@ -62,6 +62,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newCode, setNewCode] = useState(() => generateNarniaCode(guests.map((g) => g.code)));
   const [isSavingGuest, setIsSavingGuest] = useState(false);
   const [justAddedGuest, setJustAddedGuest] = useState<Guest | null>(null);
+  const [addGuestError, setAddGuestError] = useState<string | null>(null);
 
   // Excel / CSV Import State
   const [showImportModal, setShowImportModal] = useState(false);
@@ -130,12 +131,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   });
 
   const handleOpenAddModal = () => {
+    if (isConfigured) {
+      onRefreshFromDb();
+    }
     setNewName('');
     setNewPhone('');
     setNewPasses(2);
     setNewUuid(generateUUID());
     setNewCode(generateNarniaCode(guests.map((g) => g.code)));
     setJustAddedGuest(null);
+    setAddGuestError(null);
     setShowAddModal(true);
   };
 
@@ -144,6 +149,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!newName.trim()) return;
 
     setIsSavingGuest(true);
+    setAddGuestError(null);
     const code = newCode || generateNarniaCode(guests.map((g) => g.code));
 
     const createdGuest: Guest = {
@@ -157,11 +163,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       updatedAt: new Date().toISOString(),
     };
 
-    const success = await onAddGuest(createdGuest);
+    const savedGuest = await onAddGuest(createdGuest);
     setIsSavingGuest(false);
 
-    if (success) {
-      setJustAddedGuest(createdGuest);
+    if (savedGuest) {
+      setJustAddedGuest(savedGuest);
+    } else {
+      setAddGuestError('No se pudo guardar la invitación en la base de datos. Intenta de nuevo.');
     }
   };
 
@@ -926,6 +934,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       {newCode}
                     </div>
                   </div>
+
+                  {addGuestError && (
+                    <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700">
+                      {addGuestError}
+                    </div>
+                  )}
 
                   <div className="pt-3 flex justify-end gap-2 border-t border-stone-100">
                     <button

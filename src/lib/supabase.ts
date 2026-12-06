@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Guest } from '../types/wedding';
-import { generateUUID } from '../types/wedding';
+import { generateNarniaCode, generateUUID } from '../types/wedding';
 
 // Default public Supabase project URL and publishable key (safe for frontend clients)
 const DEFAULT_SUPABASE_URL = 'https://cbxftdqqdgkgyheezbps.supabase.co';
@@ -165,6 +165,25 @@ export const insertGuestInDb = async (
       .upsert([row], { onConflict: 'id' })
       .select()
       .single();
+
+    // If a concurrent device already claimed this Narnia code, fetch all DB codes and retry with a fresh one
+    if (error && error.code === '23505') {
+      const { data: existingRows } = await supabase.from('guests').select('code');
+      const usedCodes = (existingRows || []).map((r) => String(r.code || ''));
+      const freshCode = generateNarniaCode(usedCodes);
+      const retryRow = { ...row, code: freshCode };
+      const { data: retryData, error: retryError } = await supabase
+        .from('guests')
+        .upsert([retryRow], { onConflict: 'id' })
+        .select()
+        .single();
+
+      if (!retryError && retryData) {
+        return mapRowToGuest(retryData as Record<string, unknown>);
+      }
+      console.error('Error retrying guest insert in Supabase:', retryError);
+      return null;
+    }
 
     if (error) {
       console.error('Error adding guest in Supabase:', error);

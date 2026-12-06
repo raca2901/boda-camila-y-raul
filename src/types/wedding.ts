@@ -155,6 +155,15 @@ const NARNIA_ADJECTIVES = [
   'sereno',
 ];
 
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 /**
  * Generates a unique 1- or 2-word code inspired by The Chronicles of Narnia.
  */
@@ -165,21 +174,31 @@ export function generateNarniaCode(existingCodes: Iterable<string> = []): string
       .map((c) => c.trim().toLowerCase())
   );
 
-  const shuffled = [...NARNIA_CODES].sort(() => Math.random() - 0.5);
-  for (const candidate of shuffled) {
+  for (const candidate of shuffleArray(NARNIA_CODES)) {
     if (!used.has(candidate)) {
       return candidate;
     }
   }
 
+  const combinations: string[] = [];
   for (const noun of NARNIA_NOUNS) {
     for (const adj of NARNIA_ADJECTIVES) {
-      const candidate = `${noun}-${adj}`;
-      if (!used.has(candidate)) {
-        return candidate;
-      }
+      combinations.push(`${noun}-${adj}`);
     }
   }
 
-  return `narnia-${Math.floor(100 + Math.random() * 900)}`;
+  for (const candidate of shuffleArray(combinations)) {
+    if (!used.has(candidate)) {
+      return candidate;
+    }
+  }
+
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const candidate = `narnia-${Math.floor(100 + Math.random() * 900)}`;
+    if (!used.has(candidate)) {
+      return candidate;
+    }
+  }
+
+  return `narnia-${Date.now().toString(36).slice(-5)}`;
 }
