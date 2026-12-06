@@ -31,7 +31,7 @@ export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
 export const INITIAL_GUESTS: Guest[] = [
   {
     id: 'e8a8b132-7fd8-4d5c-9c02-e22131ec8701',
-    code: 'FLIAPEREZ',
+    code: 'cair-paravel',
     name: 'Familia Pérez Gómez',
     phone: '+57 300 123 4567',
     passes: 4,
@@ -43,7 +43,7 @@ export const INITIAL_GUESTS: Guest[] = [
   },
   {
     id: '92c58e41-0f38-4e89-a2e6-764bc5f8b902',
-    code: 'MARIAV',
+    code: 'farol-narnia',
     name: 'María Victoria Restrepo',
     phone: '+57 310 987 6543',
     passes: 2,
@@ -56,7 +56,7 @@ export const INITIAL_GUESTS: Guest[] = [
   },
   {
     id: '15d97a63-b81f-4b0e-9134-2e9124a9c303',
-    code: 'CARLOSM',
+    code: 'leon-aslan',
     name: 'Carlos Mario Mendoza',
     phone: '+57 320 444 5566',
     passes: 2,
@@ -67,7 +67,7 @@ export const INITIAL_GUESTS: Guest[] = [
   },
   {
     id: '6b3f71c4-9e52-47d1-a3f2-108154c8d404',
-    code: 'VALENTINAR',
+    code: 'estrella-alba',
     name: 'Valentina Ramírez & Acompañante',
     phone: '+57 301 888 9900',
     passes: 2,
@@ -76,7 +76,7 @@ export const INITIAL_GUESTS: Guest[] = [
   },
   {
     id: 'a42e85b9-2c17-48f0-b98a-530182d7e505',
-    code: 'FELIPES',
+    code: 'ropero-magico',
     name: 'Felipe Soto',
     phone: '+57 315 777 2211',
     passes: 1,

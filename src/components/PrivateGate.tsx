@@ -1,20 +1,15 @@
 import React, { useState } from 'react';
 import { Lock, Sparkles, Heart, ArrowRight, ShieldCheck, KeyRound } from 'lucide-react';
-import type { Guest } from '../types/wedding';
 import { OrnateCorners } from './NarniaOrnaments';
 
 interface PrivateGateProps {
   onUnlockWithCode: (inputCode: string) => boolean;
-  sampleGuests: Guest[];
-  onSelectSampleGuest: (guest: Guest) => void;
   onOpenAdmin: () => void;
   errorMessage?: string | null;
 }
 
 export const PrivateGate: React.FC<PrivateGateProps> = ({
   onUnlockWithCode,
-  sampleGuests,
-  onSelectSampleGuest,
   onOpenAdmin,
   errorMessage,
 }) => {
@@ -123,7 +118,7 @@ export const PrivateGate: React.FC<PrivateGateProps> = ({
                 Boda de Raúl Ernesto & María Camila
               </h1>
               <p className="text-xs sm:text-sm text-stone-600 font-light max-w-md mx-auto leading-relaxed pt-1">
-                Esta celebración es íntima y privada. Para acceder a los detalles del evento y confirmar tu asistencia, ingresa con tu enlace personal con código UUID o introdúcelo a continuación.
+                Esta celebración es íntima y privada. Para acceder a los detalles del evento y confirmar tu asistencia, ingresa con tu enlace personal o introduce tu código de invitación a continuación.
               </p>
             </div>
 
@@ -140,7 +135,7 @@ export const PrivateGate: React.FC<PrivateGateProps> = ({
                     setInputValue(e.target.value);
                     if (localError) setLocalError(null);
                   }}
-                  placeholder="Pega tu enlace o introduce tu código / UUID..."
+                  placeholder="Pega tu enlace o introduce tu código (ej. cair-paravel)..."
                   className="w-full px-4 py-3.5 bg-[#f3ebd8] border border-amber-900/25 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-900 transition-all text-stone-800 font-mono"
                 />
               </div>
@@ -160,30 +155,6 @@ export const PrivateGate: React.FC<PrivateGateProps> = ({
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 text-amber-300" />
               </button>
             </form>
-
-            {/* Quick Demo Access Pills */}
-            {sampleGuests.length > 0 && (
-              <div className="pt-4 border-t border-amber-900/15 text-left">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[10px] font-cinzel uppercase tracking-wider text-stone-500 font-semibold">
-                    Acceso rápido de demostración:
-                  </span>
-                  <span className="text-[10px] text-amber-800 font-light">Haz clic para ver</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {sampleGuests.slice(0, 4).map((guest) => (
-                    <button
-                      key={guest.id}
-                      type="button"
-                      onClick={() => onSelectSampleGuest(guest)}
-                      className="text-[11px] px-3 py-1.5 rounded-xl bg-[#f3ebd8] hover:bg-emerald-950 hover:text-amber-100 text-stone-700 border border-amber-900/20 transition-all font-sans cursor-pointer"
-                    >
-                      ✨ {guest.name} ({guest.passes} pases)
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* Couple Access Reminder */}
             <div className="pt-1">

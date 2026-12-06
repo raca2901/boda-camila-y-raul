@@ -43,6 +43,7 @@ const mapRowToGuest = (row: Record<string, unknown>): Guest => ({
   phone: typeof row.phone === 'string' ? row.phone : '',
   passes: typeof row.passes === 'number' ? row.passes : 1,
   confirmedPasses: typeof row.confirmed_passes === 'number' ? row.confirmed_passes : 0,
+  members: Array.isArray(row.members) ? (row.members as Guest['members']) : [],
   status: (row.status as Guest['status']) || 'pending',
   dietaryPreference: (row.dietary_preference as Guest['dietaryPreference']) || 'standard',
   dietaryNotes: typeof row.dietary_notes === 'string' ? row.dietary_notes : '',
@@ -54,11 +55,12 @@ const mapGuestToRow = (guest: Omit<Guest, 'id'> & { id?: string }) => {
   const guestId = guest.id || generateUUID();
   return {
     id: guestId,
-    code: (guest.code || guestId.slice(0, 8)).toUpperCase().trim(),
+    code: (guest.code || guestId.slice(0, 8)).toLowerCase().trim(),
     name: guest.name.trim(),
     phone: guest.phone || '',
     passes: Math.max(1, guest.passes || 1),
     confirmed_passes: Math.max(0, guest.confirmedPasses || 0),
+    members: guest.members || [],
     status: guest.status || 'pending',
     dietary_preference: guest.dietaryPreference || 'standard',
     dietary_notes: guest.dietaryNotes || '',
@@ -133,6 +135,7 @@ export const updateGuestRsvpInDb = async (guest: Guest): Promise<boolean> => {
       .update({
         status: guest.status,
         confirmed_passes: guest.confirmedPasses,
+        members: guest.members || [],
         dietary_preference: guest.dietaryPreference || 'standard',
         dietary_notes: guest.dietaryNotes || '',
         notes: guest.notes || '',

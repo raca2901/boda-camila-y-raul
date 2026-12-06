@@ -25,7 +25,7 @@ import {
   RotateCcw,
 } from 'lucide-react';
 import type { Guest, RsvpStatus } from '../types/wedding';
-import { generateUUID } from '../types/wedding';
+import { generateNarniaCode, generateUUID } from '../types/wedding';
 import { isConfigured, saveSupabaseCredentials, clearSupabaseCredentials } from '../lib/supabase';
 import { generateGuestInviteCard } from '../lib/inviteCardGenerator';
 import { CABALLEROS_PROFILES } from '../data/caballeros';
@@ -68,6 +68,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newPhone, setNewPhone] = useState('');
   const [newPasses, setNewPasses] = useState(2);
   const [newUuid, setNewUuid] = useState(generateUUID());
+  const [newCode, setNewCode] = useState(() => generateNarniaCode(guests.map((g) => g.code)));
   const [isSavingGuest, setIsSavingGuest] = useState(false);
   const [justAddedGuest, setJustAddedGuest] = useState<Guest | null>(null);
 
@@ -149,7 +150,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // Helper to build full invitation URL for a guest
   const getGuestLink = (guest: Guest) => {
     const origin = window.location.origin;
-    return `${origin}/?id=${guest.id}`;
+    const identifier = guest.code || guest.id;
+    return `${origin}/?id=${encodeURIComponent(identifier)}`;
   };
 
   // Metrics calculations
@@ -169,7 +171,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       g.name.toLowerCase().includes(search.toLowerCase()) ||
       g.id.toLowerCase().includes(search.toLowerCase()) ||
       (g.phone && g.phone.toLowerCase().includes(search.toLowerCase())) ||
-      (g.code && g.code.toLowerCase().includes(search.toLowerCase()));
+      (g.code && g.code.toLowerCase().includes(search.toLowerCase())) ||
+      (g.members && g.members.some((m) => m.name.toLowerCase().includes(search.toLowerCase())));
     const matchesStatus = statusFilter === 'all' || g.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
@@ -179,6 +182,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewPhone('');
     setNewPasses(2);
     setNewUuid(generateUUID());
+    setNewCode(generateNarniaCode(guests.map((g) => g.code)));
     setJustAddedGuest(null);
     setShowAddModal(true);
   };
@@ -188,12 +192,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     if (!newName.trim()) return;
 
     setIsSavingGuest(true);
-    const code = newName
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toUpperCase()
-      .replace(/[^A-Z0-9]/g, '')
-      .slice(0, 10) || newUuid.slice(0, 8).toUpperCase();
+    const code = newCode || generateNarniaCode(guests.map((g) => g.code));
 
     const createdGuest: Guest = {
       id: newUuid,
@@ -234,14 +233,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       ``,
       `¡Hola *${guest.name}*! ♡`,
       ``,
-      `Con el corazón lleno de alegría, queremos invitarte a cruzar las puertas del ropero y acompañarnos en la gran aventura de unir nuestras vidas el próximo *31 de enero de 2027* en Copacabana, Antioquia.`,
+      `Con el corazón lleno de alegría, queremos invitarte a cruzar las puertas del ropero y acompañarnos en la gran aventura de unir nuestras vidas el próximo *31 de enero de 2027* a las *4:30 pm* en Copacabana, Antioquia.`,
       ``,
-      `Hemos preparado una *invitación privada y exclusiva* (${passesText}), donde podrás descubrir nuestra historia, los detalles del gran día y confirmar tu asistencia:`,
+      `Hemos preparado una *invitación privada y exclusiva* (${passesText}), donde podrás descubrir nuestra historia, los detalles del gran día y confirmar tu asistencia. El tiempo máximo de confirmación es hasta el *26 de diciembre de 2026*:`,
       ``,
       `▸ *Abre tu invitación aquí:*`,
       `${link}`,
       ``,
-      `_«A veces, abrir una puerta es el inicio de la mayor aventura de todas.»_`,
+      `_«A veces, abrir una puerta es el inicio de una gran aventura.»_`,
       ``,
       `¡Esperamos con todo el corazón celebrar juntos este día inolvidable! ✦`,
     ].join('\n');
@@ -417,6 +416,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         const parsed: Guest[] = [];
 
         // Skip header line
+        const usedCodes = guests.map((g) => g.code);
         for (let i = 1; i < lines.length; i++) {
           const cols = lines[i].split(delimiter).map((c) => c.replace(/^["']|["']$/g, '').trim());
           if (cols.length >= 1 && cols[0]) {
@@ -424,12 +424,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             const phone = cols[1] || '';
             const passes = parseInt(cols[2]) || 2;
             const uuid = generateUUID();
-            const code = name
-              .normalize('NFD')
-              .replace(/[\u0300-\u036f]/g, '')
-              .toUpperCase()
-              .replace(/[^A-Z0-9]/g, '')
-              .slice(0, 10) || uuid.slice(0, 8);
+            const code = generateNarniaCode(usedCodes);
+            usedCodes.push(code);
 
             parsed.push({
               id: uuid,
@@ -851,6 +847,24 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             {/* Guest Name & Phone */}
                             <td className="py-3.5 px-4 font-medium text-stone-800">
                               <div className="text-sm font-serif-title">{guest.name}</div>
+                              {guest.members && guest.members.length > 1 && (
+                                <div className="flex flex-wrap gap-1 mt-1">
+                                  {guest.members.map((m, idx) => (
+                                    <span
+                                      key={`${m.name}-${idx}`}
+                                      className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] border ${
+                                        m.status === 'confirmed'
+                                          ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                          : m.status === 'declined'
+                                          ? 'bg-rose-50 text-rose-700 border-rose-200 line-through'
+                                          : 'bg-stone-50 text-stone-600 border-stone-200'
+                                      }`}
+                                    >
+                                      {m.status === 'confirmed' ? '✓' : m.status === 'declined' ? '✕' : '•'} {m.name}
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                               {guest.phone ? (
                                 <div className="text-[10px] text-stone-400 font-mono mt-0.5">{guest.phone}</div>
                               ) : (
@@ -862,7 +876,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <td className="py-3.5 px-3">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-mono text-[11px] text-emerald-950 bg-stone-100 px-2 py-1 rounded-lg border border-stone-200">
-                                  {guest.id.slice(0, 8)}...{guest.id.slice(-4)}
+                                  {guest.code || `${guest.id.slice(0, 8)}...`}
                                 </span>
                                 <button
                                   onClick={() => handleCopyLink(guest)}
@@ -1062,18 +1076,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1">
                       <label className="block text-[11px] font-cinzel uppercase tracking-wider text-stone-500">
-                        UUID Único Asignado Automáticamente:
+                        Código de Narnia Asignado:
                       </label>
                       <button
                         type="button"
-                        onClick={() => setNewUuid(generateUUID())}
+                        onClick={() => setNewCode(generateNarniaCode([...guests.map((g) => g.code), newCode]))}
                         className="text-[10px] text-emerald-800 hover:underline font-mono"
                       >
                         Generar otro
                       </button>
                     </div>
-                    <div className="w-full px-3 py-2 bg-stone-100 rounded-xl text-xs font-mono text-stone-600 select-all border border-stone-200">
-                      {newUuid}
+                    <div className="w-full px-3 py-2 bg-stone-100 rounded-xl text-xs font-mono text-emerald-950 font-semibold select-all border border-stone-200">
+                      {newCode}
                     </div>
                   </div>
 

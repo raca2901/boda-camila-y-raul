@@ -101,9 +101,13 @@ export const DressCode: React.FC<DressCodeProps> = () => {
                       Un Color Especial para la Novia
                     </h4>
                     <p className="font-serif-title text-base sm:text-lg text-stone-700 leading-relaxed">
-                      Con todo cariño, queremos que el blanco sea el color especial de Cami en este gran día. Para acompañarnos,{' '}
+                      Con todo cariño, te pedimos tener en cuenta que{' '}
+                      <strong className="font-semibold text-[#6e1218]">
+                        el color blanco está reservado exclusivamente para Cami
+                      </strong>
+                      .{' '}
                       <span className="italic font-semibold text-emerald-950">
-                        todos los demás colores de la creación
+                        Todos los demás colores de la creación
                       </span>{' '}
                       serán bienvenidos para llenar de vida y alegría esta celebración.
                     </p>

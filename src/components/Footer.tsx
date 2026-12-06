@@ -50,7 +50,7 @@ export const Footer: React.FC<FooterProps> = ({ brideName, groomName }) => {
         </div>
 
         <p className="font-serif-title italic text-base sm:text-xl text-amber-100/90 max-w-lg mx-auto font-light leading-relaxed">
-          "A veces, abrir una puerta es el inicio de la mayor aventura de todas."
+          "A veces, abrir una puerta es el inicio de una gran aventura."
         </p>
 
         <div className="pt-6 text-[11px] text-amber-200/45 font-cinzel flex items-center justify-center gap-1.5 tracking-wider">

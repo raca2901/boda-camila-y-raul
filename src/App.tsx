@@ -269,20 +269,11 @@ export function App() {
       setCurrentGuest(found);
       setIsPlayingMusic(true);
       sessionStorage.setItem('wedding_current_guest_id', found.id);
-      window.history.replaceState({}, '', `?id=${encodeURIComponent(found.id)}`);
+      window.history.replaceState({}, '', `?id=${encodeURIComponent(found.code || found.id)}`);
       setGateError(null);
       return true;
     }
     return false;
-  };
-
-  // Select demo sample guest
-  const handleSelectSampleGuest = (guest: Guest) => {
-    setCurrentGuest(guest);
-    setIsPlayingMusic(true);
-    sessionStorage.setItem('wedding_current_guest_id', guest.id);
-    window.history.replaceState({}, '', `?id=${encodeURIComponent(guest.id)}`);
-    setGateError(null);
   };
 
   // Exit guest mode (lock screen)
@@ -325,8 +316,6 @@ export function App() {
       {isWardrobeOpen && !currentGuest && (
         <PrivateGate
           onUnlockWithCode={handleUnlockWithCode}
-          sampleGuests={guests}
-          onSelectSampleGuest={handleSelectSampleGuest}
           onOpenAdmin={() => setIsAdminOpen(true)}
           errorMessage={gateError}
         />

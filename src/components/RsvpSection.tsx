@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { CheckCircle2, XCircle, Sparkles, Heart, Users, Clock } from 'lucide-react';
-import type { Guest, RsvpStatus } from '../types/wedding';
+import type { Guest, GuestMember, RsvpStatus } from '../types/wedding';
 import { ChapterDivider, OrnateCorners } from './NarniaOrnaments';
 import { RSVP_DEADLINE_MS, isRsvpDeadlinePassed } from '../data/initialGuests';
 
@@ -9,6 +9,14 @@ interface RsvpSectionProps {
   currentGuest: Guest;
   onUpdateGuest: (updatedGuest: Guest) => Promise<boolean>;
 }
+
+const buildInitialMembers = (guest: Guest): GuestMember[] => {
+  if (!guest.members || guest.members.length === 0) return [];
+  return guest.members.map((m) => ({
+    name: m.name,
+    status: m.status === 'pending' ? 'confirmed' : m.status,
+  }));
+};
 
 export const RsvpSection: React.FC<RsvpSectionProps> = ({
   currentGuest,
@@ -20,11 +28,14 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   const [confirmedPasses, setConfirmedPasses] = useState<number>(
     currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes
   );
+  const [members, setMembers] = useState<GuestMember[]>(() => buildInitialMembers(currentGuest));
   const [notes, setNotes] = useState(currentGuest.notes || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(currentGuest.status !== 'pending');
   const [isEditing, setIsEditing] = useState(false);
   const [isRsvpClosed, setIsRsvpClosed] = useState(() => isRsvpDeadlinePassed());
+
+  const hasMembers = members.length > 0;
 
   useEffect(() => {
     const checkDeadline = () => setIsRsvpClosed(isRsvpDeadlinePassed());
@@ -37,10 +48,35 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   useEffect(() => {
     setStatus(currentGuest.status === 'pending' ? 'confirmed' : currentGuest.status);
     setConfirmedPasses(currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes);
+    setMembers(buildInitialMembers(currentGuest));
     setNotes(currentGuest.notes || '');
     setHasSubmitted(currentGuest.status !== 'pending');
     setIsEditing(false);
   }, [currentGuest]);
+
+  const handleSelectOverallStatus = (nextStatus: 'confirmed' | 'declined') => {
+    setStatus(nextStatus);
+    if (hasMembers) {
+      if (nextStatus === 'declined') {
+        setMembers((prev) => prev.map((m) => ({ ...m, status: 'declined' })));
+      } else {
+        setMembers((prev) =>
+          prev.every((m) => m.status === 'declined')
+            ? prev.map((m) => ({ ...m, status: 'confirmed' }))
+            : prev
+        );
+      }
+    }
+  };
+
+  const handleMemberStatusChange = (index: number, nextMemberStatus: 'confirmed' | 'declined') => {
+    setMembers((prev) => {
+      const updated = prev.map((m, i) => (i === index ? { ...m, status: nextMemberStatus } : m));
+      const confirmedCount = updated.filter((m) => m.status === 'confirmed').length;
+      setStatus(confirmedCount > 0 ? 'confirmed' : 'declined');
+      return updated;
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -50,10 +86,30 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     }
     setIsSubmitting(true);
 
+    const finalMembers = hasMembers
+      ? members.map((m) => ({
+          ...m,
+          status: status === 'declined' ? ('declined' as const) : m.status,
+        }))
+      : undefined;
+
+    const finalConfirmedPasses = finalMembers
+      ? finalMembers.filter((m) => m.status === 'confirmed').length
+      : status === 'confirmed'
+      ? confirmedPasses
+      : 0;
+
+    const finalStatus: RsvpStatus = finalMembers
+      ? finalConfirmedPasses > 0
+        ? 'confirmed'
+        : 'declined'
+      : status;
+
     const updated: Guest = {
       ...currentGuest,
-      status,
-      confirmedPasses: status === 'confirmed' ? confirmedPasses : 0,
+      status: finalStatus,
+      confirmedPasses: finalConfirmedPasses,
+      members: finalMembers,
       dietaryPreference: currentGuest.dietaryPreference || 'standard',
       dietaryNotes: currentGuest.dietaryNotes || '',
       notes,
@@ -66,7 +122,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     if (success) {
       setHasSubmitted(true);
       setIsEditing(false);
-      if (status === 'confirmed') {
+      if (finalStatus === 'confirmed') {
         confetti({
           particleCount: 140,
           spread: 80,
@@ -127,12 +183,21 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                 <h3 className="font-serif-title text-2xl sm:text-3xl font-semibold text-emerald-950">
                   {currentGuest.name}
                 </h3>
-                <div className="flex items-center gap-2 mt-1 text-xs text-stone-600">
-                  <Users className="w-3.5 h-3.5 text-amber-800" />
-                  <span>
-                    Pases reservados:{' '}
-                    <strong className="text-emerald-950">{currentGuest.passes} persona(s)</strong>
-                  </span>
+                <div className="flex items-start gap-2 mt-1 text-xs text-stone-600">
+                  <Users className="w-3.5 h-3.5 text-amber-800 shrink-0 mt-0.5" />
+                  {currentGuest.members && currentGuest.members.length > 1 ? (
+                    <span>
+                      Invitados ({currentGuest.members.length}):{' '}
+                      <strong className="text-emerald-950">
+                        {currentGuest.members.map((m) => m.name).join(' · ')}
+                      </strong>
+                    </span>
+                  ) : (
+                    <span>
+                      Pases reservados:{' '}
+                      <strong className="text-emerald-950">{currentGuest.passes} persona(s)</strong>
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -168,9 +233,26 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
 
                 <p className="text-xs sm:text-sm text-stone-700 max-w-md mx-auto font-light leading-relaxed">
                   {currentGuest.status === 'confirmed'
-                    ? `Hemos registrado tu asistencia para ${currentGuest.confirmedPasses || currentGuest.passes} persona(s). ¡Estamos contando los días para celebrar este momento inolvidable juntos!`
+                    ? `Hemos registrado la asistencia de ${currentGuest.confirmedPasses || currentGuest.passes} persona(s). ¡Estamos contando los días para celebrar este momento inolvidable juntos!`
                     : 'Agradecemos con el corazón que nos hayas avisado. Aunque no puedas asistir físicamente, te tendremos presente en este día tan especial.'}
                 </p>
+
+                {currentGuest.members && currentGuest.members.length > 1 && (
+                  <div className="flex flex-wrap justify-center gap-2 max-w-md mx-auto pt-1">
+                    {currentGuest.members.map((m, idx) => (
+                      <span
+                        key={`${m.name}-${idx}`}
+                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs border ${
+                          m.status === 'confirmed'
+                            ? 'bg-emerald-950/10 text-emerald-950 border-emerald-900/25 font-medium'
+                            : 'bg-stone-200/70 text-stone-500 border-stone-300 line-through'
+                        }`}
+                      >
+                        {m.status === 'confirmed' ? '✓' : '✕'} {m.name}
+                      </span>
+                    ))}
+                  </div>
+                )}
 
                 {currentGuest.notes && (
                   <div className="bg-[#f3ebd8] p-4 rounded-xl border border-amber-900/20 max-w-md mx-auto text-left">
@@ -223,7 +305,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   <div className="grid grid-cols-2 gap-3">
                     <button
                       type="button"
-                      onClick={() => setStatus('confirmed')}
+                      onClick={() => handleSelectOverallStatus('confirmed')}
                       className={`p-4 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer ${
                         status === 'confirmed'
                           ? 'border-emerald-900 bg-emerald-950 text-amber-100 shadow-md'
@@ -240,7 +322,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => setStatus('declined')}
+                      onClick={() => handleSelectOverallStatus('declined')}
                       className={`p-4 rounded-xl border-2 text-center transition-all flex flex-col items-center justify-center gap-2 cursor-pointer ${
                         status === 'declined'
                           ? 'border-[#881319] bg-[#881319] text-amber-50 shadow-md'
@@ -257,30 +339,74 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   </div>
                 </div>
 
-                {/* If Confirmed: Choose Number of Attendees */}
+                {/* If Confirmed: Per-member selection (for families) or numeric fallback */}
                 {status === 'confirmed' && (
                   <>
-                    <div>
-                      <label className="block text-xs font-cinzel uppercase tracking-widest text-emerald-950 mb-2 font-semibold">
-                        ¿Cuántas personas asistirán? (Máximo reservado: {currentGuest.passes})
-                      </label>
-                      <div className="flex items-center gap-2">
-                        {Array.from({ length: currentGuest.passes }, (_, i) => i + 1).map((num) => (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() => setConfirmedPasses(num)}
-                            className={`flex-1 py-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                              confirmedPasses === num
-                                ? 'bg-emerald-950 text-amber-200 border-amber-500/60 shadow-md'
-                                : 'bg-[#f3ebd8]/75 text-stone-700 border-amber-900/20 hover:bg-amber-900/10'
-                            }`}
-                          >
-                            {num} {num === 1 ? 'persona' : 'personas'}
-                          </button>
-                        ))}
+                    {members.length > 1 ? (
+                      <div>
+                        <label className="block text-xs font-cinzel uppercase tracking-widest text-emerald-950 mb-2.5 font-semibold">
+                          Confirma quiénes asistirán de tu familia/grupo:
+                        </label>
+                        <div className="space-y-2">
+                          {members.map((member, idx) => (
+                            <div
+                              key={`${member.name}-${idx}`}
+                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-[#f3ebd8]/80 border border-amber-900/20"
+                            >
+                              <span className="font-serif-title text-base sm:text-lg font-medium text-emerald-950">
+                                {member.name}
+                              </span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={() => handleMemberStatusChange(idx, 'confirmed')}
+                                  className={`px-3 py-1.5 rounded-lg text-[11px] font-cinzel uppercase tracking-wider font-semibold transition-all cursor-pointer ${
+                                    member.status === 'confirmed'
+                                      ? 'bg-emerald-950 text-amber-200 border border-amber-500/60 shadow-sm'
+                                      : 'bg-white/60 text-stone-600 border border-amber-900/15 hover:bg-emerald-950/10'
+                                  }`}
+                                >
+                                  ✓ Sí asiste
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMemberStatusChange(idx, 'declined')}
+                                  className={`px-3 py-1.5 rounded-lg text-[11px] font-cinzel uppercase tracking-wider font-semibold transition-all cursor-pointer ${
+                                    member.status === 'declined'
+                                      ? 'bg-[#881319] text-amber-50 border border-[#881319] shadow-sm'
+                                      : 'bg-white/60 text-stone-600 border border-amber-900/15 hover:bg-[#881319]/10'
+                                  }`}
+                                >
+                                  ✕ No asiste
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
-                    </div>
+                    ) : !hasMembers ? (
+                      <div>
+                        <label className="block text-xs font-cinzel uppercase tracking-widest text-emerald-950 mb-2 font-semibold">
+                          ¿Cuántas personas asistirán? (Máximo reservado: {currentGuest.passes})
+                        </label>
+                        <div className="flex items-center gap-2">
+                          {Array.from({ length: currentGuest.passes }, (_, i) => i + 1).map((num) => (
+                            <button
+                              key={num}
+                              type="button"
+                              onClick={() => setConfirmedPasses(num)}
+                              className={`flex-1 py-3 rounded-xl border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                                confirmedPasses === num
+                                  ? 'bg-emerald-950 text-amber-200 border-amber-500/60 shadow-md'
+                                  : 'bg-[#f3ebd8]/75 text-stone-700 border-amber-900/20 hover:bg-amber-900/10'
+                              }`}
+                            >
+                              {num} {num === 1 ? 'persona' : 'personas'}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
                   </>
                 )}
 

@@ -13,7 +13,7 @@ export const EventDetails: React.FC<EventDetailsProps> = ({ config }) => {
     const title = encodeURIComponent(`Boda de ${config.groomName} & ${config.brideName}`);
     const details = encodeURIComponent(`¡Acompáñanos a celebrar nuestra boda! Lugar: ${config.ceremonyVenue}, ${config.ceremonyAddress}`);
     const location = encodeURIComponent(`${config.ceremonyVenue}, ${config.ceremonyAddress}`);
-    const dates = '20270131T220000Z/20270201T080000Z';
+    const dates = '20270131T213000Z/20270201T080000Z';
     const googleCalendarUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${dates}&details=${details}&location=${location}`;
 
     window.open(googleCalendarUrl, '_blank');
@@ -55,7 +55,7 @@ export const EventDetails: React.FC<EventDetailsProps> = ({ config }) => {
               Hora de Llegada
             </span>
             <div className="font-serif-title text-3xl sm:text-4xl font-semibold text-emerald-950 mb-1.5 relative z-10">
-              Por definir
+              4:30 pm
             </div>
             <p className="text-xs text-stone-600 font-light relative z-10">
               Recomendamos llegar puntual para iniciar juntos la ceremonia.
