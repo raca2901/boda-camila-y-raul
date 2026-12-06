@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Users,
   CheckCircle,
@@ -21,20 +21,11 @@ import {
   Sparkles,
   Image as ImageIcon,
   Share2,
-  Shield,
-  RotateCcw,
 } from 'lucide-react';
 import type { Guest, RsvpStatus } from '../types/wedding';
 import { generateNarniaCode, generateUUID } from '../types/wedding';
 import { isConfigured, saveSupabaseCredentials, clearSupabaseCredentials } from '../lib/supabase';
 import { generateGuestInviteCard } from '../lib/inviteCardGenerator';
-import { CABALLEROS_PROFILES } from '../data/caballeros';
-import type { CaballeroId, CaballeroProgress } from '../types/caballeros';
-import {
-  fetchCaballerosProgressFromDb,
-  loadLocalCaballerosProgress,
-  resetCaballeroProgressInDb,
-} from '../lib/caballerosService';
 
 interface AdminPanelProps {
   isOpen: boolean;
@@ -94,46 +85,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [isGeneratingCard, setIsGeneratingCard] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
 
-  // Caballeros de Honor live management state
-  const [caballerosMap, setCaballerosMap] = useState<Record<CaballeroId, CaballeroProgress>>(
-    () => loadLocalCaballerosProgress()
-  );
-  const [showCaballerosPanel, setShowCaballerosPanel] = useState(true);
-  const [copiedCaballerosLink, setCopiedCaballerosLink] = useState(false);
-  const [isResettingCaballeros, setIsResettingCaballeros] = useState(false);
-
-  useEffect(() => {
-    if (!isOpen || !isAuthenticated) return;
-    fetchCaballerosProgressFromDb().then((data) => {
-      if (data) setCaballerosMap(data);
-    });
-  }, [isOpen, isAuthenticated]);
-
   if (!isOpen) return null;
-
-  const getCaballerosLink = () => `${window.location.origin}/?orden=caballeros`;
-
-  const handleCopyCaballerosLink = async () => {
-    try {
-      await navigator.clipboard.writeText(getCaballerosLink());
-      setCopiedCaballerosLink(true);
-      setTimeout(() => setCopiedCaballerosLink(false), 2000);
-    } catch {
-      // ignore
-    }
-  };
-
-  const handleRefreshCaballeros = async () => {
-    const data = await fetchCaballerosProgressFromDb();
-    if (data) setCaballerosMap(data);
-  };
-
-  const handleResetCaballero = async (id?: CaballeroId) => {
-    setIsResettingCaballeros(true);
-    const updated = await resetCaballeroProgressInDb(id);
-    setCaballerosMap(updated);
-    setIsResettingCaballeros(false);
-  };
 
   // Handle PIN unlock
   const handlePinSubmit = (e: React.FormEvent) => {
@@ -572,122 +524,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   {isConfigured ? 'Configuración DB' : 'Conectar Supabase'}
                 </button>
               </div>
-            </div>
-
-            {/* Caballeros de Honor (Orden Secreta) Management Card */}
-            <div className="rounded-2xl border border-amber-500/35 bg-[#091210] text-amber-50 p-4 sm:p-5 shadow-md space-y-4">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-400/35 text-amber-300 flex items-center justify-center shrink-0">
-                    <Shield className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="font-cinzel text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-200">
-                      Orden de Caballeros de Honor (6)
-                    </h3>
-                    <p className="text-xs text-amber-100/65">
-                      Control en vivo del reto secreto · Mejía, Ricardo, Samuel, Johnson, Nixon y Rolo
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={handleCopyCaballerosLink}
-                    className="px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#07110e] text-[11px] font-cinzel uppercase tracking-wider font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    {copiedCaballerosLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                    <span>{copiedCaballerosLink ? 'Enlace Copiado' : 'Copiar Enlace Secreto'}</span>
-                  </button>
-                  <a
-                    href="/?orden=caballeros"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/30 text-amber-200 text-[11px] font-cinzel uppercase tracking-wider inline-flex items-center gap-1.5 transition-colors"
-                  >
-                    <ExternalLink className="w-3.5 h-3.5" />
-                    <span>Abrir</span>
-                  </a>
-                  <button
-                    onClick={handleRefreshCaballeros}
-                    title="Actualizar estado de Caballeros"
-                    className="p-2 rounded-xl bg-white/10 hover:bg-white/15 border border-amber-400/25 text-amber-200 cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    onClick={() => setShowCaballerosPanel((v) => !v)}
-                    className="px-2.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-[11px] text-amber-200/80 cursor-pointer"
-                  >
-                    {showCaballerosPanel ? 'Ocultar' : 'Ver 6'}
-                  </button>
-                </div>
-              </div>
-
-              {showCaballerosPanel && (
-                <div className="space-y-3 pt-1">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                    {CABALLEROS_PROFILES.map((profile) => {
-                      const prog = caballerosMap[profile.id];
-                      const badge =
-                        prog.stage === 'accepted'
-                          ? { text: `✓ Caballero #${prog.passedOrder ?? ''}`, cls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40' }
-                          : prog.stage === 'verified'
-                          ? { text: `⚡ Pasó prueba #${prog.passedOrder ?? ''}`, cls: 'bg-amber-500/20 text-amber-200 border-amber-400/40' }
-                          : { text: '🔒 Pendiente', cls: 'bg-white/5 text-amber-100/60 border-white/10' };
-
-                      return (
-                        <div
-                          key={profile.id}
-                          className="p-3 rounded-xl bg-black/40 border border-amber-500/20 flex items-center justify-between gap-2"
-                        >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-sm text-amber-50 truncate">
-                                {profile.name}
-                              </span>
-                              <span className={`text-[10px] px-2 py-0.5 rounded-full border ${badge.cls}`}>
-                                {badge.text}
-                              </span>
-                            </div>
-                            <p className="text-[11px] text-amber-100/55 truncate mt-0.5">
-                              {prog.matchedKeyword
-                                ? `Clave: «${prog.matchedKeyword}» · ${prog.attempts} int.`
-                                : `${profile.codename} · ${prog.attempts} intentos`}
-                            </p>
-                          </div>
-
-                          {prog.stage !== 'locked' && (
-                            <button
-                              type="button"
-                              disabled={isResettingCaballeros}
-                              onClick={() => handleResetCaballero(profile.id)}
-                              title={`Reiniciar prueba de ${profile.name}`}
-                              className="p-1.5 rounded-lg bg-white/5 hover:bg-rose-500/25 text-amber-200/70 hover:text-rose-200 transition-colors shrink-0 cursor-pointer"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-amber-100/55 pt-1">
-                    <span>
-                      Enlace directo: <code className="text-amber-300">{getCaballerosLink()}</code>
-                    </span>
-                    <button
-                      type="button"
-                      disabled={isResettingCaballeros}
-                      onClick={() => handleResetCaballero()}
-                      className="text-rose-300/80 hover:text-rose-200 underline underline-offset-2 cursor-pointer"
-                    >
-                      {isResettingCaballeros ? 'Reiniciando…' : 'Reiniciar los 6 (para pruebas)'}
-                    </button>
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Metrics Grid */}
