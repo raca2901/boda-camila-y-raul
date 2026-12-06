@@ -14,7 +14,7 @@ const buildInitialMembers = (guest: Guest): GuestMember[] => {
   if (!guest.members || guest.members.length === 0) return [];
   return guest.members.map((m) => ({
     name: m.name,
-    status: m.status === 'pending' ? 'confirmed' : m.status,
+    status: m.status || 'pending',
   }));
 };
 
@@ -22,9 +22,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   currentGuest,
   onUpdateGuest,
 }) => {
-  const [status, setStatus] = useState<RsvpStatus>(
-    currentGuest.status === 'pending' ? 'confirmed' : currentGuest.status
-  );
+  const [status, setStatus] = useState<RsvpStatus>(currentGuest.status);
   const [confirmedPasses, setConfirmedPasses] = useState<number>(
     currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes
   );
@@ -36,6 +34,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   const [isRsvpClosed, setIsRsvpClosed] = useState(() => isRsvpDeadlinePassed());
 
   const hasMembers = members.length > 0;
+  const hasPendingMembers = status === 'confirmed' && members.length > 1 && members.some((m) => m.status === 'pending');
+  const isFormIncomplete = status === 'pending' || hasPendingMembers;
 
   useEffect(() => {
     const checkDeadline = () => setIsRsvpClosed(isRsvpDeadlinePassed());
@@ -46,7 +46,7 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
 
   // Sync state if currentGuest prop updates
   useEffect(() => {
-    setStatus(currentGuest.status === 'pending' ? 'confirmed' : currentGuest.status);
+    setStatus(currentGuest.status);
     setConfirmedPasses(currentGuest.confirmedPasses > 0 ? currentGuest.confirmedPasses : currentGuest.passes);
     setMembers(buildInitialMembers(currentGuest));
     setNotes(currentGuest.notes || '');
@@ -59,10 +59,12 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
     if (hasMembers) {
       if (nextStatus === 'declined') {
         setMembers((prev) => prev.map((m) => ({ ...m, status: 'declined' })));
+      } else if (members.length === 1) {
+        setMembers((prev) => prev.map((m) => ({ ...m, status: 'confirmed' })));
       } else {
         setMembers((prev) =>
           prev.every((m) => m.status === 'declined')
-            ? prev.map((m) => ({ ...m, status: 'confirmed' }))
+            ? prev.map((m) => ({ ...m, status: 'pending' }))
             : prev
         );
       }
@@ -72,8 +74,13 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
   const handleMemberStatusChange = (index: number, nextMemberStatus: 'confirmed' | 'declined') => {
     setMembers((prev) => {
       const updated = prev.map((m, i) => (i === index ? { ...m, status: nextMemberStatus } : m));
+      const anyPending = updated.some((m) => m.status === 'pending');
       const confirmedCount = updated.filter((m) => m.status === 'confirmed').length;
-      setStatus(confirmedCount > 0 ? 'confirmed' : 'declined');
+      if (!anyPending) {
+        setStatus(confirmedCount > 0 ? 'confirmed' : 'declined');
+      } else if (confirmedCount > 0) {
+        setStatus('confirmed');
+      }
       return updated;
     });
   };
@@ -84,12 +91,13 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
       setIsRsvpClosed(true);
       return;
     }
+    if (isFormIncomplete) return;
     setIsSubmitting(true);
 
     const finalMembers = hasMembers
       ? members.map((m) => ({
           ...m,
-          status: status === 'declined' ? ('declined' as const) : m.status,
+          status: status === 'declined' ? ('declined' as const) : m.status === 'pending' ? ('confirmed' as const) : m.status,
         }))
       : undefined;
 
@@ -424,6 +432,15 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   />
                 </div>
 
+                {/* Helper prompt when selection is incomplete */}
+                {isFormIncomplete && (
+                  <p className="text-xs text-amber-900/80 text-center font-medium">
+                    {status === 'pending'
+                      ? 'Por favor selecciona si asistirás o no para continuar.'
+                      : 'Por favor marca ✓ Sí asiste o ✕ No asiste para cada integrante.'}
+                  </p>
+                )}
+
                 {/* Submit Buttons */}
                 <div className="flex items-center gap-3">
                   {isEditing && (
@@ -437,8 +454,8 @@ export const RsvpSection: React.FC<RsvpSectionProps> = ({
                   )}
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="flex-1 py-4 bg-emerald-950 hover:bg-emerald-900 text-amber-100 border border-amber-400/50 font-cinzel text-xs uppercase tracking-[0.2em] rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 cursor-pointer"
+                    disabled={isSubmitting || isFormIncomplete}
+                    className="flex-1 py-4 bg-emerald-950 hover:bg-emerald-900 text-amber-100 border border-amber-400/50 font-cinzel text-xs uppercase tracking-[0.2em] rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                   >
                     {isSubmitting ? 'Sellando confirmación...' : 'Confirmar Mi Asistencia'}
                   </button>
