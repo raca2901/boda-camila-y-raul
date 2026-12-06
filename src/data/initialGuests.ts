@@ -11,7 +11,7 @@ export const INITIAL_WEDDING_CONFIG: WeddingConfig = {
   weddingDate: '2027-01-31T16:30:00-05:00', // 31 de Enero de 2027 a las 4:30 PM
   ceremonyTime: '4:30 PM',
   receptionTime: 'Hasta la madrugada',
-  ceremonyVenue: 'Sede Campestre (Ceremonia y Celebración)',
+  ceremonyVenue: 'Salón Campestre Colonial',
   ceremonyAddress: 'Vereda El Noral, Copacabana, Antioquia (Área Metropolitana de Medellín)',
   ceremonyMapsUrl: "https://www.google.com/maps/place/6%C2%B021'59.7%22N+75%C2%B030'12.3%22W/@6.3665924,-75.5059852,17z/data=!3m1!4b1!4m4!3m3!8m2!3d6.3665924!4d-75.5034103",
   receptionVenue: 'Jardines & Salón Campestre',

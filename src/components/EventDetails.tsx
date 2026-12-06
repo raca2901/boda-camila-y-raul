@@ -106,7 +106,7 @@ export const EventDetails: React.FC<EventDetailsProps> = ({ config }) => {
                   Lugar del Evento · Ceremonia & Recepción
                 </span>
                 <h3 className="font-serif-title text-3xl sm:text-4xl font-medium text-emerald-950">
-                  Sede Campestre (Copacabana)
+                  Sede Salón Campestre Colonial
                 </h3>
                 <p className="text-sm text-stone-700 mt-2 flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-amber-800 shrink-0 mt-0.5" />

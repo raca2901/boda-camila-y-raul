@@ -257,7 +257,7 @@ export async function generateGuestInviteCard(guest: Guest): Promise<{
   // Footer note
   ctx.fillStyle = 'rgba(248, 222, 145, 0.78)';
   ctx.font = '500 18px Cinzel, Georgia, serif';
-  ctx.fillText('4:30 P.M. · SEDE CAMPESTRE VEREDA EL NORAL', W / 2, 1272);
+  ctx.fillText('4:30 P.M. · SALÓN CAMPESTRE COLONIAL', W / 2, 1272);
 
   const dataUrl = canvas.toDataURL('image/png');
   const blob = await new Promise<Blob>((resolve, reject) => {
