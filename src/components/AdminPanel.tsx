@@ -22,7 +22,7 @@ import {
   Image as ImageIcon,
   Share2,
 } from 'lucide-react';
-import type { Guest, RsvpStatus } from '../types/wedding';
+import type { Guest, GuestMember, RsvpStatus } from '../types/wedding';
 import { generateNarniaCode, generateUUID } from '../types/wedding';
 import { isConfigured, saveSupabaseCredentials, clearSupabaseCredentials } from '../lib/supabase';
 import { generateGuestInviteCard } from '../lib/inviteCardGenerator';
@@ -58,6 +58,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [newName, setNewName] = useState('');
   const [newPhone, setNewPhone] = useState('');
   const [newPasses, setNewPasses] = useState(2);
+  const [newMemberNames, setNewMemberNames] = useState<string[]>(['', '']);
   const [newUuid, setNewUuid] = useState(generateUUID());
   const [newCode, setNewCode] = useState(() => generateNarniaCode(guests.map((g) => g.code)));
   const [isSavingGuest, setIsSavingGuest] = useState(false);
@@ -137,11 +138,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setNewName('');
     setNewPhone('');
     setNewPasses(2);
+    setNewMemberNames(['', '']);
     setNewUuid(generateUUID());
     setNewCode(generateNarniaCode(guests.map((g) => g.code)));
     setJustAddedGuest(null);
     setAddGuestError(null);
     setShowAddModal(true);
+  };
+
+  const handlePassesChange = (value: number) => {
+    const clamped = Math.max(1, Math.min(10, Number.isNaN(value) ? 1 : value));
+    setNewPasses(clamped);
+    setNewMemberNames((prev) =>
+      Array.from({ length: clamped }, (_, idx) => prev[idx] ?? '')
+    );
   };
 
   const handleCreateGuest = async (e: React.FormEvent) => {
@@ -152,6 +162,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setAddGuestError(null);
     const code = newCode || generateNarniaCode(guests.map((g) => g.code));
 
+    const cleanedMembers: GuestMember[] =
+      newPasses > 1
+        ? newMemberNames
+            .slice(0, newPasses)
+            .map((n) => n.trim())
+            .filter(Boolean)
+            .map((name) => ({ name, status: 'pending' as const }))
+        : [];
+
     const createdGuest: Guest = {
       id: newUuid,
       code,
@@ -159,6 +178,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       phone: newPhone.trim(),
       passes: newPasses,
       confirmedPasses: 0,
+      members: cleanedMembers,
       status: 'pending',
       updatedAt: new Date().toISOString(),
     };
@@ -857,7 +877,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {/* Modal: Create Single Guest / Invite */}
         {showAddModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-150">
-            <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-stone-200">
+            <div className="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-stone-200">
               
               <div className="flex items-center justify-between mb-4 pb-2 border-b border-stone-100">
                 <div className="flex items-center gap-2">
@@ -898,7 +918,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                         max={10}
                         required
                         value={newPasses}
-                        onChange={(e) => setNewPasses(parseInt(e.target.value) || 1)}
+                        onChange={(e) => handlePassesChange(parseInt(e.target.value, 10))}
                         className="w-full px-4 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-800 focus:outline-none"
                       />
                     </div>
@@ -916,6 +936,38 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       />
                     </div>
                   </div>
+
+                  {newPasses > 1 && (
+                    <div className="p-3.5 bg-stone-50 border border-stone-200 rounded-2xl space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <label className="block text-[11px] font-cinzel uppercase tracking-wider text-stone-700">
+                          Nombres Individuales (Opcional)
+                        </label>
+                        <span className="text-[10px] text-stone-400">
+                          Para confirmar por persona
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {Array.from({ length: newPasses }).map((_, idx) => (
+                          <input
+                            key={idx}
+                            type="text"
+                            value={newMemberNames[idx] ?? ''}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setNewMemberNames((prev) => {
+                                const next = [...prev];
+                                next[idx] = val;
+                                return next;
+                              });
+                            }}
+                            placeholder={`Persona ${idx + 1} (ej. ${idx === 0 ? 'Maribel' : 'Juan'})`}
+                            className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-xs focus:ring-1 focus:ring-emerald-800 focus:outline-none"
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div>
                     <div className="flex items-center justify-between mb-1">
