@@ -21,6 +21,10 @@ export interface Guest {
   dietaryPreference?: DietaryPreference;
   dietaryNotes?: string;
   notes?: string; // Romantic message or well-wishes from the guest
+  sentAt?: string; // ISO timestamp when invitation was sent to guest
+  openedAt?: string; // ISO timestamp when guest first opened the invitation
+  lastOpenedAt?: string; // ISO timestamp of most recent open
+  openCount?: number; // Number of times the invitation was opened
   updatedAt?: string;
 }
 

@@ -26,6 +26,8 @@ import {
   insertGuestInDb,
   upsertGuestsInDb,
   deleteGuestInDb,
+  markGuestSentInDb,
+  recordGuestOpenedInDb,
 } from './lib/supabase';
 
 const DEMO_GUEST_IDS = new Set(INITIAL_GUESTS.map((g) => g.id));
@@ -207,6 +209,63 @@ export function App() {
     checkUrlForGuest();
   }, [guests, hasLoadedCloud]);
 
+  // Track invitation open once per browser session (ignoring admin preview links)
+  useEffect(() => {
+    if (!currentGuest) return;
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('preview') === 'admin') {
+      sessionStorage.setItem('wedding_admin_preview', 'true');
+      return;
+    }
+    if (sessionStorage.getItem('wedding_admin_preview') === 'true') {
+      return;
+    }
+
+    const trackedKey = `wedding_opened_tracked_${currentGuest.id}`;
+    if (sessionStorage.getItem(trackedKey) === 'true') {
+      return;
+    }
+    sessionStorage.setItem(trackedKey, 'true');
+
+    const trackOpen = async () => {
+      if (isConfigured) {
+        const updated = await recordGuestOpenedInDb(currentGuest);
+        if (updated) {
+          setGuests((prev) => prev.map((g) => (g.id === updated.id ? updated : g)));
+          setCurrentGuest((prev) => (prev?.id === updated.id ? updated : prev));
+          return;
+        }
+      }
+
+      const now = new Date().toISOString();
+      setGuests((prev) =>
+        prev.map((g) =>
+          g.id === currentGuest.id
+            ? {
+                ...g,
+                openedAt: g.openedAt || now,
+                lastOpenedAt: now,
+                openCount: (g.openCount || 0) + 1,
+              }
+            : g
+        )
+      );
+      setCurrentGuest((prev) =>
+        prev?.id === currentGuest.id
+          ? {
+              ...prev,
+              openedAt: prev.openedAt || now,
+              lastOpenedAt: now,
+              openCount: (prev.openCount || 0) + 1,
+            }
+          : prev
+      );
+    };
+
+    trackOpen();
+  }, [currentGuest?.id]);
+
   // Handle guest RSVP update
   const handleUpdateGuest = async (updated: Guest): Promise<boolean> => {
     if (isConfigured) {
@@ -259,6 +318,22 @@ export function App() {
     return true;
   };
 
+  // Handle marking/unmarking invitation as sent
+  const handleToggleGuestSent = async (id: string, sent: boolean): Promise<boolean> => {
+    const sentAt = sent ? new Date().toISOString() : null;
+    if (isConfigured) {
+      const ok = await markGuestSentInDb(id, sentAt);
+      if (!ok) return false;
+    }
+    setGuests((prev) =>
+      prev.map((g) => (g.id === id ? { ...g, sentAt: sentAt ?? undefined } : g))
+    );
+    if (currentGuest?.id === id) {
+      setCurrentGuest((prev) => (prev ? { ...prev, sentAt: sentAt ?? undefined } : null));
+    }
+    return true;
+  };
+
   // Unlock from Private Gate screen
   const handleUnlockWithCode = (inputVal: string): boolean => {
     const clean = inputVal.trim().toLowerCase();
@@ -295,6 +370,7 @@ export function App() {
           guests={guests}
           onAddGuest={handleAddGuest}
           onDeleteGuest={handleDeleteGuest}
+          onToggleGuestSent={handleToggleGuestSent}
           onRefreshFromDb={refreshGuests}
         />
       </>
@@ -400,6 +476,7 @@ export function App() {
         guests={guests}
         onAddGuest={handleAddGuest}
         onDeleteGuest={handleDeleteGuest}
+        onToggleGuestSent={handleToggleGuestSent}
         onRefreshFromDb={refreshGuests}
       />
 

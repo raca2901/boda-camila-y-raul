@@ -48,6 +48,10 @@ const mapRowToGuest = (row: Record<string, unknown>): Guest => ({
   dietaryPreference: (row.dietary_preference as Guest['dietaryPreference']) || 'standard',
   dietaryNotes: typeof row.dietary_notes === 'string' ? row.dietary_notes : '',
   notes: typeof row.notes === 'string' ? row.notes : '',
+  sentAt: typeof row.sent_at === 'string' ? row.sent_at : undefined,
+  openedAt: typeof row.opened_at === 'string' ? row.opened_at : undefined,
+  lastOpenedAt: typeof row.last_opened_at === 'string' ? row.last_opened_at : undefined,
+  openCount: typeof row.open_count === 'number' ? row.open_count : 0,
   updatedAt: typeof row.updated_at === 'string' ? row.updated_at : undefined,
 });
 
@@ -65,6 +69,10 @@ const mapGuestToRow = (guest: Omit<Guest, 'id'> & { id?: string }) => {
     dietary_preference: guest.dietaryPreference || 'standard',
     dietary_notes: guest.dietaryNotes || '',
     notes: guest.notes || '',
+    sent_at: guest.sentAt ?? null,
+    opened_at: guest.openedAt ?? null,
+    last_opened_at: guest.lastOpenedAt ?? null,
+    open_count: Math.max(0, guest.openCount || 0),
     updated_at: guest.updatedAt || new Date().toISOString(),
   };
 };
@@ -224,5 +232,53 @@ export const deleteGuestInDb = async (id: string): Promise<boolean> => {
   } catch (err) {
     console.error('Exception deleting guest:', err);
     return false;
+  }
+};
+
+export const markGuestSentInDb = async (id: string, sentAt: string | null): Promise<boolean> => {
+  if (!supabase) return false;
+  try {
+    const { error } = await supabase
+      .from('guests')
+      .update({ sent_at: sentAt })
+      .eq('id', id);
+
+    if (error) {
+      console.error('Error updating sent_at in Supabase:', error);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error('Exception updating sent_at in Supabase:', err);
+    return false;
+  }
+};
+
+export const recordGuestOpenedInDb = async (guest: Guest): Promise<Guest | null> => {
+  if (!supabase) return null;
+  const now = new Date().toISOString();
+  const openedAt = guest.openedAt || now;
+  const openCount = (guest.openCount || 0) + 1;
+
+  try {
+    const { data, error } = await supabase
+      .from('guests')
+      .update({
+        opened_at: openedAt,
+        last_opened_at: now,
+        open_count: openCount,
+      })
+      .eq('id', guest.id)
+      .select()
+      .single();
+
+    if (error) {
+      console.error('Error recording invitation open in Supabase:', error);
+      return null;
+    }
+    return mapRowToGuest(data as Record<string, unknown>);
+  } catch (err) {
+    console.error('Exception recording invitation open in Supabase:', err);
+    return null;
   }
 };

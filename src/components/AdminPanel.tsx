@@ -21,6 +21,9 @@ import {
   Sparkles,
   Image as ImageIcon,
   Share2,
+  Send,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import type { Guest, GuestMember, RsvpStatus } from '../types/wedding';
 import { generateNarniaCode, generateUUID } from '../types/wedding';
@@ -33,8 +36,11 @@ interface AdminPanelProps {
   guests: Guest[];
   onAddGuest: (guest: Guest) => Promise<Guest | null>;
   onDeleteGuest: (id: string) => Promise<boolean>;
+  onToggleGuestSent: (id: string, sent: boolean) => Promise<boolean>;
   onRefreshFromDb: () => void;
 }
+
+type TrackingFilter = 'all' | 'not_sent' | 'sent' | 'opened' | 'not_opened';
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   isOpen,
@@ -42,6 +48,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   guests,
   onAddGuest,
   onDeleteGuest,
+  onToggleGuestSent,
   onRefreshFromDb,
 }) => {
   // Authentication PIN state
@@ -52,6 +59,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // Filter & Search
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | RsvpStatus>('all');
+  const [trackingFilter, setTrackingFilter] = useState<TrackingFilter>('all');
 
   // New Guest Modal State
   const [showAddModal, setShowAddModal] = useState(false);
@@ -119,6 +127,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     .reduce((sum, g) => sum + g.passes, 0);
   const totalPendingPeople = totalPassesAllowed - totalConfirmedPeople - totalDeclinedPeople;
 
+  // Tracking metrics (sent & opened)
+  const totalSent = guests.filter((g) => Boolean(g.sentAt)).length;
+  const totalNotSent = guests.length - totalSent;
+  const totalOpened = guests.filter((g) => Boolean(g.openedAt)).length;
+  const totalNotOpened = guests.length - totalOpened;
+  const totalSentNotOpened = guests.filter((g) => Boolean(g.sentAt) && !g.openedAt).length;
+
+  const formatShortDate = (iso?: string) => {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('es-CO', {
+        day: 'numeric',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    } catch {
+      return '';
+    }
+  };
+
   // Filtered guest list
   const filteredGuests = guests.filter((g) => {
     const matchesSearch =
@@ -128,7 +157,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       (g.code && g.code.toLowerCase().includes(search.toLowerCase())) ||
       (g.members && g.members.some((m) => m.name.toLowerCase().includes(search.toLowerCase())));
     const matchesStatus = statusFilter === 'all' || g.status === statusFilter;
-    return matchesSearch && matchesStatus;
+    const matchesTracking =
+      trackingFilter === 'all' ||
+      (trackingFilter === 'sent' && Boolean(g.sentAt)) ||
+      (trackingFilter === 'not_sent' && !g.sentAt) ||
+      (trackingFilter === 'opened' && Boolean(g.openedAt)) ||
+      (trackingFilter === 'not_opened' && !g.openedAt);
+    return matchesSearch && matchesStatus && matchesTracking;
   });
 
   const handleOpenAddModal = () => {
@@ -233,6 +268,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       ? `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${text}`
       : `https://api.whatsapp.com/send?text=${text}`;
     window.open(url, '_blank');
+    if (!guest.sentAt) {
+      onToggleGuestSent(guest.id, true);
+    }
   };
 
   const handleOpenCardPreview = async (guest: Guest) => {
@@ -317,6 +355,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         await navigator.share({
           files: [file],
         });
+        if (!cardPreviewGuest.sentAt) {
+          onToggleGuestSent(cardPreviewGuest.id, true);
+        }
         return;
       } catch {
         // User cancelled or share failed; fall through
@@ -336,6 +377,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       'Pases_Asignados',
       'Estado',
       'Pases_Confirmados',
+      'Enviada',
+      'Fecha_Envio',
+      'Abierta',
+      'Fecha_Primera_Apertura',
+      'Ultima_Apertura',
+      'Veces_Abierta',
       'Menu_Alergias',
       'Dedicatoria',
     ];
@@ -347,6 +394,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       g.passes,
       `"${g.status}"`,
       g.confirmedPasses || 0,
+      `"${g.sentAt ? 'Sí' : 'No'}"`,
+      `"${g.sentAt ? formatShortDate(g.sentAt) : ''}"`,
+      `"${g.openedAt ? 'Sí' : 'No'}"`,
+      `"${g.openedAt ? formatShortDate(g.openedAt) : ''}"`,
+      `"${g.lastOpenedAt ? formatShortDate(g.lastOpenedAt) : ''}"`,
+      g.openCount || 0,
       `"${g.dietaryPreference || ''} ${g.dietaryNotes || ''}"`.trim(),
       `"${(g.notes || '').replace(/"/g, '""')}"`,
     ]);
@@ -607,6 +660,93 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             </div>
 
+            {/* Tracking Summary (Enviadas / Abiertas / Sin abrir) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <button
+                type="button"
+                onClick={() => setTrackingFilter((prev) => (prev === 'sent' ? 'all' : 'sent'))}
+                className={`text-left p-3.5 rounded-2xl border transition-all shadow-sm cursor-pointer ${
+                  trackingFilter === 'sent'
+                    ? 'bg-teal-50 border-teal-400 ring-1 ring-teal-400'
+                    : 'bg-white border-stone-200 hover:border-teal-300'
+                }`}
+              >
+                <div className="flex items-center justify-between text-teal-700 mb-1">
+                  <span className="text-[10px] font-cinzel uppercase tracking-wider">Enviadas</span>
+                  <Send className="w-3.5 h-3.5 text-teal-600" />
+                </div>
+                <div className="font-serif-title text-2xl font-medium text-teal-950">
+                  {totalSent} <span className="text-xs font-sans text-stone-400">/ {totalInvitations}</span>
+                </div>
+                <span className="text-[10px] text-teal-700">
+                  {totalInvitations > 0 ? Math.round((totalSent / totalInvitations) * 100) : 0}% enviadas
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTrackingFilter((prev) => (prev === 'not_sent' ? 'all' : 'not_sent'))}
+                className={`text-left p-3.5 rounded-2xl border transition-all shadow-sm cursor-pointer ${
+                  trackingFilter === 'not_sent'
+                    ? 'bg-stone-100 border-stone-400 ring-1 ring-stone-400'
+                    : 'bg-white border-stone-200 hover:border-stone-300'
+                }`}
+              >
+                <div className="flex items-center justify-between text-stone-600 mb-1">
+                  <span className="text-[10px] font-cinzel uppercase tracking-wider">Sin Enviar</span>
+                  <Clock className="w-3.5 h-3.5 text-stone-400" />
+                </div>
+                <div className="font-serif-title text-2xl font-medium text-stone-800">
+                  {totalNotSent}
+                </div>
+                <span className="text-[10px] text-stone-500">
+                  Pendientes por enviar
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTrackingFilter((prev) => (prev === 'opened' ? 'all' : 'opened'))}
+                className={`text-left p-3.5 rounded-2xl border transition-all shadow-sm cursor-pointer ${
+                  trackingFilter === 'opened'
+                    ? 'bg-sky-50 border-sky-400 ring-1 ring-sky-400'
+                    : 'bg-white border-stone-200 hover:border-sky-300'
+                }`}
+              >
+                <div className="flex items-center justify-between text-sky-700 mb-1">
+                  <span className="text-[10px] font-cinzel uppercase tracking-wider">Abiertas</span>
+                  <Eye className="w-3.5 h-3.5 text-sky-600" />
+                </div>
+                <div className="font-serif-title text-2xl font-medium text-sky-950">
+                  {totalOpened}
+                </div>
+                <span className="text-[10px] text-sky-700">
+                  {totalInvitations > 0 ? Math.round((totalOpened / totalInvitations) * 100) : 0}% ya la abrieron
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setTrackingFilter((prev) => (prev === 'not_opened' ? 'all' : 'not_opened'))}
+                className={`text-left p-3.5 rounded-2xl border transition-all shadow-sm cursor-pointer ${
+                  trackingFilter === 'not_opened'
+                    ? 'bg-amber-50 border-amber-400 ring-1 ring-amber-400'
+                    : 'bg-white border-stone-200 hover:border-amber-300'
+                }`}
+              >
+                <div className="flex items-center justify-between text-amber-700 mb-1">
+                  <span className="text-[10px] font-cinzel uppercase tracking-wider">Sin Abrir</span>
+                  <EyeOff className="w-3.5 h-3.5 text-amber-600" />
+                </div>
+                <div className="font-serif-title text-2xl font-medium text-amber-950">
+                  {totalNotOpened}
+                </div>
+                <span className="text-[10px] text-amber-700">
+                  {totalSentNotOpened > 0 ? `${totalSentNotOpened} enviadas sin abrir` : 'Aún no la abren'}
+                </span>
+              </button>
+            </div>
+
             {/* Actions Bar (Search, Status Filter, Import, Export, Add) */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
               
@@ -656,6 +796,48 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     No Asisten ({guests.filter((g) => g.status === 'declined').length})
                   </button>
                 </div>
+                <div className="flex flex-wrap bg-stone-100 p-1 rounded-xl gap-0.5">
+                  <button
+                    onClick={() => setTrackingFilter('all')}
+                    className={`px-2.5 py-1 text-[11px] font-cinzel uppercase rounded-lg transition-colors ${
+                      trackingFilter === 'all' ? 'bg-white text-emerald-950 font-bold shadow-xs' : 'text-stone-500'
+                    }`}
+                  >
+                    Todas
+                  </button>
+                  <button
+                    onClick={() => setTrackingFilter('not_sent')}
+                    className={`px-2.5 py-1 text-[11px] font-cinzel uppercase rounded-lg transition-colors ${
+                      trackingFilter === 'not_sent' ? 'bg-stone-200 text-stone-900 font-bold shadow-xs' : 'text-stone-500'
+                    }`}
+                  >
+                    Sin enviar ({totalNotSent})
+                  </button>
+                  <button
+                    onClick={() => setTrackingFilter('sent')}
+                    className={`px-2.5 py-1 text-[11px] font-cinzel uppercase rounded-lg transition-colors ${
+                      trackingFilter === 'sent' ? 'bg-teal-100 text-teal-900 font-bold shadow-xs' : 'text-stone-500'
+                    }`}
+                  >
+                    Enviadas ({totalSent})
+                  </button>
+                  <button
+                    onClick={() => setTrackingFilter('opened')}
+                    className={`px-2.5 py-1 text-[11px] font-cinzel uppercase rounded-lg transition-colors ${
+                      trackingFilter === 'opened' ? 'bg-sky-100 text-sky-900 font-bold shadow-xs' : 'text-stone-500'
+                    }`}
+                  >
+                    Abiertas ({totalOpened})
+                  </button>
+                  <button
+                    onClick={() => setTrackingFilter('not_opened')}
+                    className={`px-2.5 py-1 text-[11px] font-cinzel uppercase rounded-lg transition-colors ${
+                      trackingFilter === 'not_opened' ? 'bg-amber-100 text-amber-900 font-bold shadow-xs' : 'text-stone-500'
+                    }`}
+                  >
+                    Sin abrir ({totalNotOpened})
+                  </button>
+                </div>
               </div>
 
               <div className="flex items-center gap-2">
@@ -698,6 +880,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <th className="py-3.5 px-3">Enlace Privado (UUID)</th>
                       <th className="py-3.5 px-3 text-center">Pases</th>
                       <th className="py-3.5 px-3 text-center">Estado</th>
+                      <th className="py-3.5 px-3 text-center">Envío / Apertura</th>
                       <th className="py-3.5 px-4">Menú / Dedicatoria</th>
                       <th className="py-3.5 px-4 text-right">Enviar / Copiar</th>
                     </tr>
@@ -783,6 +966,60 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               )}
                             </td>
 
+                            {/* Envío / Apertura */}
+                            <td className="py-3.5 px-3 text-center">
+                              <div className="flex flex-col items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => onToggleGuestSent(guest.id, !guest.sentAt)}
+                                  title={
+                                    guest.sentAt
+                                      ? `Enviada el ${formatShortDate(guest.sentAt)} (clic para desmarcar)`
+                                      : 'Clic para marcar como enviada'
+                                  }
+                                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border transition-colors cursor-pointer ${
+                                    guest.sentAt
+                                      ? 'bg-teal-50 text-teal-800 border-teal-300 hover:bg-teal-100'
+                                      : 'bg-stone-100 text-stone-500 border-stone-200 hover:bg-stone-200'
+                                  }`}
+                                >
+                                  <Send className="w-2.5 h-2.5" />
+                                  {guest.sentAt ? 'Enviada' : 'Sin enviar'}
+                                </button>
+
+                                {guest.openedAt ? (
+                                  <span
+                                    title={`Primera apertura: ${formatShortDate(guest.openedAt)}${
+                                      guest.lastOpenedAt ? ` | Última: ${formatShortDate(guest.lastOpenedAt)}` : ''
+                                    }`}
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-50 text-sky-800 border border-sky-300"
+                                  >
+                                    <Eye className="w-2.5 h-2.5" />
+                                    Abierta{guest.openCount && guest.openCount > 1 ? ` (${guest.openCount}x)` : ''}
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                      guest.sentAt
+                                        ? 'bg-amber-50 text-amber-800 border-amber-300'
+                                        : 'bg-stone-50 text-stone-400 border-stone-200'
+                                    }`}
+                                  >
+                                    <EyeOff className="w-2.5 h-2.5" />
+                                    Sin abrir
+                                  </span>
+                                )}
+
+                                {(guest.lastOpenedAt || guest.openedAt || guest.sentAt) && (
+                                  <span className="text-[9px] text-stone-400 leading-tight">
+                                    {guest.openedAt
+                                      ? `Visto: ${formatShortDate(guest.lastOpenedAt || guest.openedAt)}`
+                                      : `Env: ${formatShortDate(guest.sentAt)}`}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+
                             {/* Dietary & Notes */}
                             <td className="py-3.5 px-4 min-w-[200px] max-w-sm text-stone-600 align-top">
                               {guest.dietaryPreference && guest.dietaryPreference !== 'standard' && (
@@ -834,10 +1071,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                               {/* Open Guest View */}
                               <a
-                                href={link}
+                                href={`${link}&preview=admin`}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                title="Ver cómo ve el invitado su invitación"
+                                title="Ver cómo ve el invitado su invitación (no cuenta como apertura)"
                                 className="p-2 text-stone-500 bg-stone-100 hover:bg-stone-200 rounded-xl transition-colors inline-block"
                               >
                                 <ExternalLink className="w-4 h-4" />
@@ -861,7 +1098,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       })
                     ) : (
                       <tr>
-                        <td colSpan={6} className="py-10 text-center text-stone-400 text-sm">
+                        <td colSpan={7} className="py-10 text-center text-stone-400 text-sm">
                           No se encontraron invitados con los filtros seleccionados.
                         </td>
                       </tr>

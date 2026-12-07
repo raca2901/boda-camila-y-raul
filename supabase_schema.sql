@@ -15,6 +15,10 @@ CREATE TABLE IF NOT EXISTS public.guests (
     dietary_preference TEXT DEFAULT 'standard',
     dietary_notes TEXT,
     notes TEXT,
+    sent_at TIMESTAMP WITH TIME ZONE,
+    opened_at TIMESTAMP WITH TIME ZONE,
+    last_opened_at TIMESTAMP WITH TIME ZONE,
+    open_count INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
